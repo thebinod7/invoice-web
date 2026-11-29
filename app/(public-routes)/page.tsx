@@ -18,6 +18,8 @@ import HomeHeroV2 from '../components/HomeHeroV2'
 import { APP, GOOGLE_AD, SEO_KEYWORDS } from '../constants'
 import ZohoInvoiceComparisonTable from '../components/ZohoInvoiceCompare'
 import { buildPublicPageMetadata } from './public-page-metadata'
+import { buildSoftwareApplicationSchema } from './structured-data'
+import JsonLd from '@/ui/JsonLd'
 
 export const generateMetadata = async (): Promise<Metadata> => {
     return {
@@ -33,6 +35,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 export default function LandingPage() {
     return (
         <div className="min-h-screen bg-white">
+            <JsonLd data={buildSoftwareApplicationSchema()} />
             <div className="mx-0 sm:mx-5 md:mx-8 lg:mx-20 xl:mx-24 2xl:mx-28">
                 <HomeHeroV2 />
 

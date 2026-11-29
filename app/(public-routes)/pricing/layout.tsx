@@ -1,4 +1,6 @@
 import { buildPublicPageMetadata } from '../public-page-metadata'
+import { buildSoftwareApplicationSchema } from '../structured-data'
+import JsonLd from '@/ui/JsonLd'
 
 export const metadata = buildPublicPageMetadata({
     title: 'Pricing — Free & Starter plans | Invomaker',
@@ -8,5 +10,10 @@ export const metadata = buildPublicPageMetadata({
 })
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {
-    return children
+    return (
+        <>
+            <JsonLd data={buildSoftwareApplicationSchema()} />
+            {children}
+        </>
+    )
 }

@@ -1,6 +1,15 @@
 # Invomaker
 > Create, send & track professional invoices free. A free invoice generator trusted by freelancers and small businesses worldwide. Invomaker (invomaker.com) helps you build branded PDF invoices in seconds and get paid faster.
 
+## Key facts
+
+- Free to use: create invoices online with no signup or account required.
+- Download invoices as PDF, with no watermark and unlimited invoices on the free plan.
+- Supports multiple currencies (USD, EUR, GBP, JPY and more), tax calculation and discounts.
+- Send invoices to clients by email directly from Invomaker, and send one-click payment reminders.
+- Paid Starter plan adds invoice history, client management, more invoice emails and larger logo uploads. See [Pricing](https://www.invomaker.com/pricing) for current prices.
+- Built for freelancers, consultants and small businesses worldwide.
+
 ## Products
 
 - [Create, Send & Track Invoices](https://www.invomaker.com): Invomaker homepage — free invoice generator. Build an invoice, send it to clients, and track payment status all in one place.

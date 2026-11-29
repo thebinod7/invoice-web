@@ -71,3 +71,30 @@ export const BLOG_ARTICLES = [
     tags: ['Freelancers', 'Invoice', 'Templates'],
   },
 ];
+
+export const FAQS = [
+    {
+        question: 'Is Invomaker free to use?',
+        answer: 'Yes! Invomaker is free to use. You can create, customize, and download professional invoices without any cost. We also offer a premium plan with additional features like invoice history, client management, and unlimited invoice emails.',
+    },
+    {
+        question: 'Do I need to create an account to use Invomaker?',
+        answer: 'No account is required to use our free invoice generator. You can start creating professional invoices immediately. However, creating a free account gives you access to your dashboard where you can save invoices, manage clients, and upgrade to premium for advanced features.',
+    },
+    {
+        question: 'What features are included in the free version?',
+        answer: 'The free version includes full access to our invoice generator with customizable templates, tax calculations, multiple currency support, discount options, and the ability to download your invoices as PDF. You can create unlimited invoices without any watermarks.',
+    },
+    {
+        question: 'What are the benefits of the premium plan?',
+        answer: 'Premium members get access to invoice history and storage, client management tools, unlimited invoice emails sent directly from the platform, larger logo upload sizes, priority support, and advanced analytics. Premium plans help you manage your invoicing workflow more efficiently.',
+    },
+    {
+        question: 'What currencies are supported?',
+        answer: 'We support all major currencies including USD, EUR, GBP, JPY, and many others from around the world. You can select your preferred currency from the dropdown when creating your invoice.',
+    },
+    {
+        question: 'Does the invoice generator include tax calculation?',
+        answer: 'Yes, our invoice generator includes automatic tax calculation functionality. You can easily add different tax rates to your invoices, and the system will automatically calculate the tax amounts and update totals in real-time.',
+    },
+]

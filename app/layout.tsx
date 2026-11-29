@@ -6,6 +6,8 @@ import { Suspense } from 'react'
 import { APP, GA_PUBLISHER_ID } from './constants'
 import './globals.css'
 import Providers from './Providers'
+import JsonLd from '@/ui/JsonLd'
+import { buildOrganizationSchema, buildWebsiteSchema } from './(public-routes)/structured-data'
 import { Toaster } from 'sonner'
 
 const GTAG_ID = 'AW-18050502157'
@@ -59,6 +61,7 @@ export default function RootLayout({
                     inter.className,
                 )}
             >
+                <JsonLd data={[buildOrganizationSchema(), buildWebsiteSchema()]} />
                 <Providers>
                     {children}
                 </Providers>

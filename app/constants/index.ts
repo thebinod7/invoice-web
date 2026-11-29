@@ -1,5 +1,7 @@
 export const APP = {
     NAME: 'Invomaker.com',
+    BRAND: 'Invomaker',
+    LOGO_PATH: '/images/logo.jpg',
     TITLE: 'Invomaker — Create, Send & Track Invoices Free',
     DESCRIPTION:
         'Create professional invoices in seconds and send them directly to clients — no signup needed. Free invoice generator trusted by freelancers and small businesses worldwide.',
