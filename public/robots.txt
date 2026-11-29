@@ -7,8 +7,24 @@ Disallow: /signup
 Disallow: /statss
 Disallow: /subscription-status
 
-# Host
-Host: https://www.invomaker.com
+# AI search & assistant crawlers
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /auth
+Disallow: /signup
+Disallow: /statss
+Disallow: /subscription-status
 
 # Sitemaps
 Sitemap: https://www.invomaker.com/sitemap.xml

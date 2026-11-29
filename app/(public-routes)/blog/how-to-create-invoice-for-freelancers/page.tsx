@@ -5,6 +5,8 @@ import { Calendar, Clock, Tag, TagIcon, User } from 'lucide-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { buildPublicPageMetadata } from '../../public-page-metadata';
+import { buildBlogPostingSchema } from '../../structured-data';
+import JsonLd from '@/ui/JsonLd';
 
 const article = BLOG_ARTICLES.find(
   (f) => f.slug === 'how-to-create-invoice-for-freelancers'
@@ -25,6 +27,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 export default function BlogArticlePage() {
   return (
     <div className="min-h-screen bg-gray-50">
+      {article && <JsonLd data={buildBlogPostingSchema(article)} />}
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-2">
         {/* Article Header */}
