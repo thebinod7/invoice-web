@@ -3,6 +3,7 @@ export const QUERY_KEYS = {
         ACTIVE_AD: 'ACTIVE_AD',
         MY_STATS: 'MY_STATS',
         PAID_USERS: 'PAID_USERS',
+        EMAIL_LOGS: 'EMAIL_LOGS',
     },
     GOOGLE_LOGIN: 'GOOGLE_LOGIN',
     USER: {

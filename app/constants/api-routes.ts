@@ -20,6 +20,7 @@ export const API_ROUTES = {
     SUBSCRIPTIONS: '/subscriptions',
     USERS: '/users',
     PROMPTS: '/prompts',
+    EMAIL_LOGS: '/app/email-logs',
 }
 
 interface SidebarItemConfig {
@@ -100,8 +101,8 @@ export const ADMIN_SIDEBAR_GROUP: AdminSidebarGroupConfig = {
         {
             key: 'logs',
             label: 'Logs',
+            href: APP_PATHS.DASHBOARD.LOGS,
             icon: ScrollText,
-            disabled: true,
         },
     ],
 }
