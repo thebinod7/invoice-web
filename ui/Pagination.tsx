@@ -3,12 +3,13 @@
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
-interface UserPaginationProps {
+interface PaginationProps {
     currentPage: number
     lastPage: number
     total: number
     perPage: number
     isLoading?: boolean
+    ariaLabel?: string
     onPageChange: (page: number) => void
 }
 
@@ -31,14 +32,15 @@ function getPageItems(currentPage: number, lastPage: number): (number | typeof E
     return items
 }
 
-export default function UserPagination({
+export default function Pagination({
     currentPage,
     lastPage,
     total,
     perPage,
     isLoading = false,
+    ariaLabel = 'Pagination',
     onPageChange,
-}: UserPaginationProps) {
+}: PaginationProps) {
     if (lastPage <= 1) return null
 
     const from = (currentPage - 1) * perPage + 1
@@ -46,7 +48,7 @@ export default function UserPagination({
 
     return (
         <nav
-            aria-label="Users pagination"
+            aria-label={ariaLabel}
             className="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row"
         >
             <p className="text-sm text-gray-600">

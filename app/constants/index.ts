@@ -59,6 +59,7 @@ export const APP_PATHS = {
         SUBSCRIPTION: '/dashboard/subscription',
         SUBSCRIPTIONS: '/dashboard/subscriptions',
         USERS: '/dashboard/users',
+        LOGS: '/dashboard/logs',
     },
 }
 
@@ -109,6 +110,33 @@ export const GENDER = {
 
 export const PAZE_SIZE = 10
 export const USERS_PER_PAGE = 8
+export const EMAIL_LOGS_PER_PAGE = 20
+export const EMAIL_LOGS_RETENTION_DAYS = 180
+export const ALL_FILTER_VALUE = 'ALL'
+
+// Backend currently returns HTTP 400 (not 403) with this message for non-admins.
+export const FORBIDDEN_RESOURCE_MESSAGE = 'Forbidden resource'
+
+export enum BEHAVIORAL_EMAIL_TYPES {
+    NO_INVOICE_72H = 'NO_INVOICE_72H',
+    UNSENT_4H = 'UNSENT_4H',
+    SENT_TRACK_24H = 'SENT_TRACK_24H',
+    DUE_SOON_24H = 'DUE_SOON_24H',
+    OVERDUE = 'OVERDUE',
+}
+
+export const EMAIL_TYPE_LABELS: Record<BEHAVIORAL_EMAIL_TYPES, string> = {
+    [BEHAVIORAL_EMAIL_TYPES.NO_INVOICE_72H]: 'No invoice (72h)',
+    [BEHAVIORAL_EMAIL_TYPES.UNSENT_4H]: 'Unsent (4h)',
+    [BEHAVIORAL_EMAIL_TYPES.SENT_TRACK_24H]: 'Sent follow-up (24h)',
+    [BEHAVIORAL_EMAIL_TYPES.DUE_SOON_24H]: 'Due soon (24h)',
+    [BEHAVIORAL_EMAIL_TYPES.OVERDUE]: 'Overdue',
+}
+
+export enum EMAIL_SEND_STATUS {
+    SENT = 'SENT',
+    FAILED = 'FAILED',
+}
 export const INVOICE_STATUS = {
     CREATED: 'CREATED',
     SENT: 'SENT',

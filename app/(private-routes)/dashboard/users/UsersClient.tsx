@@ -6,11 +6,11 @@ import { isForbidden } from '@/app/helpers'
 import { useListUsersQuery } from '@/app/hooks/backend/user.hook'
 import { useDebounce } from '@/app/hooks/ui/debounce'
 import MiniLoader from '@/ui/MiniLoader'
+import Pagination from '@/ui/Pagination'
 import { ShieldAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import SearchBar from '../my-invoices/Searchbar'
-import UserPagination from './UserPagination'
 import UserTable from './UserTable'
 
 const DEBOUNCE_DELAY = 500
@@ -121,12 +121,13 @@ export default function UsersClient() {
                         <UserTable users={users} isLoading={isLoading} />
 
                         {meta && !isLoading && (
-                            <UserPagination
+                            <Pagination
                                 currentPage={meta.currentPage}
                                 lastPage={meta.lastPage}
                                 total={meta.total}
                                 perPage={meta.perPage}
                                 isLoading={isFetching}
+                                ariaLabel="Users pagination"
                                 onPageChange={setPage}
                             />
                         )}

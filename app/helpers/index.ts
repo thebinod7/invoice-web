@@ -33,7 +33,7 @@ export const emailValidator = (email: string) => {
 }
 
 import { SUPPORTED_CURRENCIES, SYMBOL_SUPPORTED_CURRENCIES } from '../constants/currency'
-import { DEFAULT_CURRENCY } from '../constants'
+import { DEFAULT_CURRENCY, FORBIDDEN_RESOURCE_MESSAGE } from '../constants'
 
 const LIMIT_REACH_ERR_MSG = 'You have reached the limit for this feature! Please upgrade your plan.'
 
@@ -51,7 +51,10 @@ export const sanitizeError = (error: any) => {
 }
 
 export const isForbidden = (error: any) => {
-    if (error.response?.data?.error === 'Forbidden') {
+    if (error?.response?.data?.error === 'Forbidden') {
+        return true
+    }
+    if (error?.response?.data?.message === FORBIDDEN_RESOURCE_MESSAGE) {
         return true
     }
     return false
@@ -89,6 +92,17 @@ export const formatDate = (inputDate: string) => {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+    })
+}
+
+export const formatDateTime = (inputDate: string) => {
+    if (!inputDate) return ''
+    return new Date(inputDate).toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
     })
 }
 
