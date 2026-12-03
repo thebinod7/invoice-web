@@ -10,6 +10,7 @@ Year-End Offer (40% off Starter monthly) runs until **Dec 31, 2026**. The promo 
 | Flag + payload hook | `app/hooks/ui/useStarterPromo.ts` |
 | Price UI (promo or regular) | `app/components/StarterPrice.tsx` |
 | Used in | `app/(public-routes)/pricing/page.tsx`, `app/components/HomeHeroPricing.tsx`, `app/(private-routes)/dashboard/subscription/SubscriptionClient.tsx` |
+| Top banner (public pages, hidden for Starter users; **not** flagged, always on until removed) | `app/components/Header/PromoBanner.tsx`, rendered in `app/AppWrapper.tsx` |
 
 The promo renders only when **all** of these are true:
 
@@ -52,7 +53,14 @@ PostHog only initializes when `NEXT_PUBLIC_NODE_ENV === 'production'` (see `app/
   - [ ] Home page pricing section
   - [ ] `/dashboard/subscription` (monthly and yearly)
 
-### 2. Code — choose one
+### 2. Remove the New Year banner
+
+The banner is not behind the flag — it stays visible until this code is removed and deployed. Its copy is New Year–specific, so remove it regardless of the option below.
+
+- [ ] Delete `app/components/Header/PromoBanner.tsx`.
+- [ ] In `app/AppWrapper.tsx`, remove the `PromoBanner` import and the `<PromoBanner />` line.
+
+### 3. Code — choose one
 
 **Option A: Keep the code (recommended).**
 With the flag off, `StarterPrice` renders the regular price, so there is no cost to keeping it. For the next promo, update the flag payload (`label`, `prices`, `endsAt`, `note`) and enable the flag — no code change or deploy.
