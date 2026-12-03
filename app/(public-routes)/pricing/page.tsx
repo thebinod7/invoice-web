@@ -1,7 +1,7 @@
 'use client'
 
 import { APP_PATHS } from '@/app/constants'
-import { STARTER_PRICE } from '@/app/constants/plan'
+import StarterPrice from '@/app/components/StarterPrice'
 import { useAuthContext } from '@/app/context/useAuthContext'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
 import { ArrowRight, ShieldCheck, Zap } from 'lucide-react'
@@ -96,12 +96,7 @@ export default function PricingPage() {
                             }
                             pricing={
                                 <>
-                                    <div className="flex items-baseline gap-1">
-                                        <span className="text-2xl font-bold text-gray-900">
-                                            ${STARTER_PRICE.monthly}
-                                        </span>
-                                        <span className="text-xs text-gray-500">/ month</span>
-                                    </div>
+                                    <StarterPrice periodLabel="month" />
                                     <button
                                         type="button"
                                         onClick={handleGetStarted}

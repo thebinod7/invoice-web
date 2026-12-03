@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Check, Lock, MoveRight, ShieldCheck, Zap } from 'lucide-react'
 import { APP_PATHS } from '@/app/constants'
-import { STARTER_PRICE } from '@/app/constants/plan'
+import StarterPrice from '@/app/components/StarterPrice'
 
 const freeIncluded = [
     'Invoice history',
@@ -74,13 +74,8 @@ export default function HomeHeroPricing() {
 
                 <div className="mb-4">
                     <h3 className="text-sm font-semibold text-gray-900">Starter</h3>
-                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-gray-900">
-                                ${STARTER_PRICE.monthly}
-                            </span>
-                            <span className="text-xs text-gray-500">/ month</span>
-                        </div>
+                    <div className="mt-1">
+                        <StarterPrice periodLabel="month" />
                     </div>
                     {/* <p className="mt-1.5 text-[11px] leading-snug text-orange-700">
                         <span className="font-semibold">Lock in this rate</span>
