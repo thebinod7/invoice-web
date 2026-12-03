@@ -1,5 +1,6 @@
 'use client'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
+import StarterPrice from '@/app/components/StarterPrice'
 import { API_ROUTES } from '@/app/constants/api-routes'
 import { QUERY_KEYS } from '@/app/constants/query-keys'
 import {
@@ -35,8 +36,6 @@ export default function SubscriptionClient() {
     const { data, isLoading } = useGetMeQuery()
     const result = data?.data?.result || null
 
-    const isYearly = billingInterval === 'yearly'
-    const starterPrice = isYearly ? STARTER_PRICE.yearly : STARTER_PRICE.monthly
     const yearlySavingsPercent = Math.round(
         (1 - STARTER_PRICE.yearly / (STARTER_PRICE.monthly * 12)) * 100,
     )
@@ -218,17 +217,7 @@ export default function SubscriptionClient() {
                                             </span>
                                         </button>
                                     </div>
-                                    <div className="flex items-baseline gap-1">
-                                        <span className="text-2xl font-bold text-gray-900">
-                                            ${starterPrice}
-                                        </span>
-                                        <span className="text-xs text-gray-500">
-                                            /{' '}
-                                            {billingInterval === SUBSCRIPTION_INTERVALS.YEARLY
-                                                ? SUBSCRIPTION_INTERVALS.YEARLY
-                                                : SUBSCRIPTION_INTERVALS.MONTHLY}
-                                        </span>
-                                    </div>
+                                    <StarterPrice interval={billingInterval} />
                                     {billingInterval === SUBSCRIPTION_INTERVALS.YEARLY && (
                                         <p className="mt-1 text-xs text-gray-500">
                                             ${(STARTER_PRICE.yearly / 12).toFixed(2)} / month billed
