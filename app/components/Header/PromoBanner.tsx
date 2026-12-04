@@ -24,7 +24,7 @@ const giftStyles = `
 }
 .promo-gift-icon {
     transform-origin: 50% 80%;
-    filter: drop-shadow(0 0 3px rgb(16 185 129 / 0.55));
+    filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.45));
     animation: promo-gift-wiggle 3s ease-in-out infinite;
 }
 .promo-gift-sparkle {
@@ -42,21 +42,21 @@ export default function PromoBanner() {
     if (isLoading || isPremium) return null
 
     return (
-        <div className="border-b border-emerald-100 bg-emerald-50">
+        <div className="border-b border-emerald-700 bg-emerald-600">
             <style>{giftStyles}</style>
-            <p className="mx-auto max-w-7xl px-3 py-2 text-center text-xs leading-snug text-emerald-900 sm:px-4 sm:text-sm">
+            <p className="mx-auto max-w-7xl px-3 py-2 text-center text-xs leading-snug text-white sm:px-4 sm:text-sm">
                 <span
                     className="relative mr-2 inline-block align-[-2px] sm:align-[-3px]"
                     aria-hidden
                 >
-                    <Gift className="promo-gift-icon h-3.5 w-3.5 text-emerald-600 sm:h-4 sm:w-4" />
-                    <Sparkles className="promo-gift-sparkle absolute -right-1.5 -top-1.5 h-2.5 w-2.5 text-emerald-500" />
+                    <Gift className="promo-gift-icon h-3.5 w-3.5 text-white sm:h-4 sm:w-4" />
+                    <Sparkles className="promo-gift-sparkle absolute -right-1.5 -top-1.5 h-2.5 w-2.5 text-emerald-100" />
                 </span>
                 Our New Year gift to you: a special price on Starter
                 <span className="hidden sm:inline">, for a limited time</span>.{' '}
                 <Link
                     href={APP_PATHS.PRICING}
-                    className="whitespace-nowrap font-semibold underline underline-offset-2 hover:text-emerald-700"
+                    className="whitespace-nowrap font-semibold underline underline-offset-2 hover:text-emerald-100"
                 >
                     See your price
                 </Link>
