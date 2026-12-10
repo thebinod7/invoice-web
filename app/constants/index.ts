@@ -40,6 +40,7 @@ export const APP_PATHS = {
     ABOUT: '/free-invoice-maker',
     BLOG: '/blog',
     PRICING: '/pricing',
+    FAQ: '/faq',
     CREATE_INVOICE: '/create-invoice',
     FREE_INVOICE_GENERATOR: '/free-invoice-generator',
     FREELANCER_INVOICE_GENERATOR: '/freelancer-invoice-generator',
@@ -65,7 +66,7 @@ export const APP_PATHS = {
 
 export const NAV_LINKS = [
     { href: '/support', label: 'Support' },
-    { href: '/faq', label: 'FAQs' },
+    { href: APP_PATHS.FAQ, label: 'FAQs' },
     { href: APP_PATHS.ABOUT, label: 'About Us' },
 ]
 

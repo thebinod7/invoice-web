@@ -24,7 +24,6 @@ export const SUBSCRIPTION_INTERVALS = {
     YEARLY: 'yearly',
 } as const
 
-export const STARTER_EMAIL_LIMIT = 120
 export const STARTER_PRICE = {
     monthly: 4.99,
     yearly: 48,
@@ -61,35 +60,71 @@ export const PLAN_FEATURES = {
     },
 } as const
 
+// Email send limits in PLAN_FEATURES reset on this cycle
+export const INVOICE_EMAIL_LIMIT_PERIOD = 'year'
+
+export const STARTER_EMAIL_LIMIT =
+    PLAN_FEATURES[PLAN_CODES.STARTER][FeatureKey.INVOICE_EMAIL_LIMIT]
+
+export const STARTER_YEARLY_SAVINGS_PERCENT = Math.round(
+    (1 - STARTER_PRICE.yearly / (STARTER_PRICE.monthly * 12)) * 100
+)
+
+const FREE_LIMITS = PLAN_FEATURES[PLAN_CODES.FREE]
+const STARTER_LIMITS = PLAN_FEATURES[PLAN_CODES.STARTER]
+
+const emailLimitText = (limit: number) =>
+    `Send up to ${limit} invoices by email per ${INVOICE_EMAIL_LIMIT_PERIOD}`
+
+// A plan with no client allowance gets no client line at all
+const clientLimitFeatures = (limit: number) =>
+    limit > 0 ? [{ text: `Save up to ${limit} clients`, enabled: true }] : []
+
 export const SUBSCRIPTION_PLANS = {
     FREE: {
-        plan: 'FREE',
+        plan: PLAN_CODES.FREE,
         price: 'Free',
         features: [
             { text: 'Invoice history', enabled: true },
-            { text: `Upload logo upto ${MAX_FILE_SIZE}MB`, enabled: true },
-            { text: 'Send up to 6 invoices via email', enabled: true },
+            { text: `Upload logo up to ${MAX_FILE_SIZE}MB`, enabled: true },
+            { text: emailLimitText(FREE_LIMITS[FeatureKey.INVOICE_EMAIL_LIMIT]), enabled: true },
             { text: 'Dashboard visualization', enabled: true },
-            { text: `Manage a client`, enabled: true },
-            { text: 'Ads', enabled: true },
+            ...clientLimitFeatures(FREE_LIMITS[FeatureKey.MANAGE_CLIENT_LIMIT]),
+            { text: 'Ad-supported experience', enabled: true },
         ],
     },
     STARTER: {
         price: `$${STARTER_PRICE.monthly}`,
-        plan: 'STARTER',
+        plan: PLAN_CODES.STARTER,
         features: [
             { text: 'Everything in Free', enabled: true },
-            { text: `Upload logo upto ${MAX_FILE_SIZE_PRO}MB`, enabled: true },
-            {
-                text: `Send up to ${STARTER_EMAIL_LIMIT} invoices via email`,
-                enabled: true,
-            },
+            { text: `Upload logo up to ${MAX_FILE_SIZE_PRO}MB`, enabled: true },
+            { text: emailLimitText(STARTER_LIMITS[FeatureKey.INVOICE_EMAIL_LIMIT]), enabled: true },
             { text: 'Personalized email message', enabled: true },
-            { text: 'Reminder email notification', enabled: true },
+            { text: 'Reminder email notifications', enabled: true },
             { text: 'Unlimited edit & download', enabled: true },
             { text: 'Unlimited payment status tracking', enabled: true },
-            { text: 'Manage multiple clients', enabled: true },
+            ...clientLimitFeatures(STARTER_LIMITS[FeatureKey.MANAGE_CLIENT_LIMIT]),
             { text: 'No ads', enabled: true },
         ],
     },
 }
+
+export const PRICING_FAQS = [
+    {
+        question: 'Can I cancel anytime?',
+        answer: 'Yes. Cancel from the Subscription page in your dashboard. Starter features stay active until the end of your current billing period.',
+    },
+    {
+        question: 'How do the email limits work?',
+        answer: `Free includes ${FREE_LIMITS[FeatureKey.INVOICE_EMAIL_LIMIT]} invoice emails per ${INVOICE_EMAIL_LIMIT_PERIOD}. Starter includes ${STARTER_LIMITS[FeatureKey.INVOICE_EMAIL_LIMIT]} per ${INVOICE_EMAIL_LIMIT_PERIOD}.`,
+    },
+    {
+        question: 'Is there a yearly plan?',
+        answer: `Yes. Starter is $${STARTER_PRICE.yearly} a year, ${STARTER_YEARLY_SAVINGS_PERCENT}% less than paying monthly. Choose yearly billing on the Subscription page after you sign in.`,
+    },
+    {
+        question: 'Do I need a credit card for the Free plan?',
+        answer: 'No. The Free plan has no subscription and needs no card.',
+    },
+] as const

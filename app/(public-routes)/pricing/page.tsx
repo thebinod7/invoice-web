@@ -1,33 +1,17 @@
 'use client'
 
 import { APP_PATHS } from '@/app/constants'
+import { PRICING_FAQS, SUBSCRIPTION_PLANS } from '@/app/constants/plan'
 import StarterPrice from '@/app/components/StarterPrice'
 import { useAuthContext } from '@/app/context/useAuthContext'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
 import { ArrowRight, ShieldCheck, Zap } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
-const freeFeatures = [
-    'Invoice history',
-    'Upload logo up to 1MB',
-    'Send up to 6 invoices via email',
-    'Dashboard visualization',
-    'Manage a client',
-    'Ad-supported experience',
-] as const
-
-const starterFeatures = [
-    'Everything in Free',
-    'Upload logo up to 5MB',
-    'Send up to 120 invoices via email',
-    'Personalized email message',
-    'Reminder email notifications',
-    'Unlimited edit & download',
-    'Unlimited payment status tracking',
-    'Manage multiple clients',
-    'No ads',
-] as const
+const freeFeatures = SUBSCRIPTION_PLANS.FREE.features.map((feature) => feature.text)
+const starterFeatures = SUBSCRIPTION_PLANS.STARTER.features.map((feature) => feature.text)
 
 export default function PricingPage() {
     const router = useRouter()
@@ -109,6 +93,9 @@ export default function PricingPage() {
                                             aria-hidden
                                         />
                                     </button>
+                                    <p className="mt-2 text-center text-xs text-gray-500">
+                                        Billed monthly. Cancel anytime.
+                                    </p>
                                 </>
                             }
                             footer={
@@ -124,6 +111,37 @@ export default function PricingPage() {
                             }
                         />
                     </div>
+
+                    <section aria-labelledby="pricing-faq-heading" className="mt-16 lg:mt-20">
+                        <h2
+                            id="pricing-faq-heading"
+                            className="text-xl font-semibold tracking-tight text-gray-900"
+                        >
+                            Billing questions
+                        </h2>
+                        <dl className="mt-6 grid gap-x-10 gap-y-6 border-t border-gray-200 pt-6 md:grid-cols-2">
+                            {PRICING_FAQS.map((faq) => (
+                                <div key={faq.question}>
+                                    <dt className="text-sm font-semibold text-gray-900">
+                                        {faq.question}
+                                    </dt>
+                                    <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                                        {faq.answer}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <p className="mt-8 text-sm text-gray-600">
+                            More answers in the{' '}
+                            <Link
+                                href={APP_PATHS.FAQ}
+                                className="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-800"
+                            >
+                                FAQ
+                            </Link>
+                            .
+                        </p>
+                    </section>
                 </div>
             </div>
         </main>
