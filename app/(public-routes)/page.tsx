@@ -182,11 +182,6 @@ export default function LandingPage() {
                     <ZohoInvoiceComparisonTable />
                 </section>
 
-                {/* Google Ads Section */}
-                <div className="mt-8">
-                    <AdBanner adSlotId={GOOGLE_AD.HOMEPAGE_SLOT} />
-                </div>
-
                 {/* SEO Section */}
                 <section
                     id="seo"
@@ -276,13 +271,13 @@ export default function LandingPage() {
                             Ready to create your first invoice?
                         </h2>
                         <p className="text-sm leading-relaxed text-gray-600">
-                            Join thousands of professionals who use our free invoice generator to
-                            get paid faster.
+                            Freelancers and small businesses use our free invoice generator to
+                            bill clients and get paid faster.
                         </p>
                         <div className="pt-1">
                             <Link
                                 href="/create-invoice"
-                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-white"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-white"
                             >
                                 Ready to send your first invoice? It's free.
                                 {/* <FileText className="h-4 w-4" strokeWidth={2.5} aria-hidden /> */}
@@ -291,6 +286,11 @@ export default function LandingPage() {
                     </div>
                 </div>
             </section>
+
+            {/* Ad placement: after the final CTA so an unfilled slot never interrupts the page's argument */}
+            <div className="ad-slot border-t border-gray-100 py-8">
+                <AdBanner adSlotId={GOOGLE_AD.HOMEPAGE_SLOT} />
+            </div>
         </div>
     )
 }

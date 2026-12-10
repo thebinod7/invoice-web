@@ -3,10 +3,6 @@ import { NextResponse } from 'next/server';
 const POSTHOG_PERSONAL_API_KEY = process.env.NEXT_PUBLIC_PERSONAL_API_KEY;
 const API_URL_WITH_PROJECT_ID = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_ID;
 
-const PAGE_VIEWS = 330;
-const DAU = 600;
-const INVOICES = 3800;
-
 export async function GET() {
   try {
     const res = await fetch(
@@ -41,15 +37,19 @@ export async function GET() {
       }
     );
 
-    const json = await res.json();
-    const pageViews = json.results[0]?.aggregated_value;
-    const dau = json.results[1]?.aggregated_value;
+    if (!res.ok) {
+      throw new Error(`Analytics upstream responded with ${res.status}`);
+    }
 
+    const json = await res.json();
     // Note: response shape is different — check json.results, not json.result
+    const pageViews = json.results?.[0]?.aggregated_value;
+    const dau = json.results?.[1]?.aggregated_value;
+
+    // Report real values only; null when unavailable (no padding or placeholder numbers)
     const data = {
-      pageViews: pageViews + PAGE_VIEWS || PAGE_VIEWS,
-      visitors: dau + DAU || DAU,
-      invoices: INVOICES,
+      pageViews: typeof pageViews === 'number' ? pageViews : null,
+      visitors: typeof dau === 'number' ? dau : null,
     };
     return NextResponse.json(data);
   } catch (error) {

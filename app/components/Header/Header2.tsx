@@ -1,26 +1,8 @@
-import { APP_NAME, APP_PATHS, LOGO_PATH } from '@/app/constants'
+import { APP_NAME, HEADER_NAV_LINKS, LOGO_PATH } from '@/app/constants'
 import Image from 'next/image'
 import Link from 'next/link'
 import Profile from '../Profile'
-
-const NAV_LINKS = [
-    {
-        label: 'Pricing',
-        href: APP_PATHS.PRICING,
-    },
-    {
-        label: 'Blog',
-        href: APP_PATHS.BLOG,
-    },
-    {
-        label: 'Features',
-        href: '/#features',
-    },
-    {
-        label: 'Create Invoice',
-        href: APP_PATHS.CREATE_INVOICE,
-    },
-]
+import MobileNav from './MobileNav'
 
 export default function Header2() {
     return (
@@ -49,7 +31,7 @@ export default function Header2() {
                     </div>
                 </Link>
                 <nav className="hidden sm:flex space-x-6">
-                    {NAV_LINKS.map((item, index: number) => (
+                    {HEADER_NAV_LINKS.map((item, index: number) => (
                         <Link
                             key={index}
                             href={item.href}
@@ -60,7 +42,10 @@ export default function Header2() {
                     ))}
                 </nav>
 
-                <Profile />
+                <div className="flex items-center gap-1">
+                    <Profile />
+                    <MobileNav />
+                </div>
             </div>
         </header>
     )

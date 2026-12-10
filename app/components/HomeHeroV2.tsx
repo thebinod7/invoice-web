@@ -2,13 +2,7 @@
 
 import { useGoogleOneTapLogin } from '@react-oauth/google'
 import { useMutation } from '@tanstack/react-query'
-import {
-    ArrowRight,
-    Eye,
-    FileText,
-    Play,
-    Users,
-} from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { APP_PATHS, SOCIAL_LINKS } from '../constants'
@@ -17,7 +11,6 @@ import { useAuthContext } from '../context/useAuthContext'
 import { getReferralCode } from '../helpers/local-storage'
 import { postRequest } from '../helpers/request'
 import { useHomepagePublicDataQuery } from '../hooks/backend/user.hook'
-import { useEffect, useState } from 'react'
 
 
 function DashboardMock() {
@@ -146,42 +139,6 @@ export default function HomeHeroV2() {
         'S',
     ]
 
-    const [stats, setStats] = useState({
-        pageViews: 0,
-        visitors: 0,
-        invoices: 0,
-        loading: true,
-    })
-
-    const formatNumber = (num: number) => {
-        if (num >= 1000) {
-            return (num / 1000).toFixed(1) + 'k'
-        }
-        return num.toLocaleString()
-    }
-
-    useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                const res = await fetch('/api/analytics')
-                const r = await res.json()
-                const currentWeekStats = {
-                    pageViews: r.pageViews,
-                    visitors: r.visitors,
-                    invoices: r.invoices,
-                    loading: false,
-                }
-
-                setStats(currentWeekStats)
-            } catch (error) {
-                console.error('Failed to fetch stats:', error)
-                setStats((prev) => ({ ...prev, loading: false }))
-            }
-        }
-
-        fetchStats()
-    }, [])
-
     const loginWithGoogleMutation = useMutation({
         mutationFn: (payload: { googleToken?: string; referralCode: string | null; action: string }) => {
             return postRequest(API_ROUTES.AUTH + '/google-login', payload)
@@ -237,7 +194,7 @@ export default function HomeHeroV2() {
                             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
                                 <Link
                                     href={APP_PATHS.CREATE_INVOICE}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
                                 >
                                     Create Your Invoice
                                     <ArrowRight className="h-4 w-4" strokeWidth={2.5} aria-hidden />
@@ -254,14 +211,15 @@ export default function HomeHeroV2() {
                             </div>
 
                             {isHomepageLoading ? (
-                                <div className="mx-auto h-9 w-56 animate-pulse rounded-lg bg-gray-200 lg:mx-0" />
+                                // Reserve the row's height so the hero doesn't shift, without a gray placeholder bar
+                                <div className="h-9" aria-hidden />
                             ) : typeof totalUsers === 'number' ? (
                                 <div className="flex items-center justify-center gap-3 lg:justify-start">
                                     <div className="flex -space-x-2" aria-hidden>
                                         {lastThreeUsersInitial.map((initial: string) => (
                                             <span
                                                 key={initial}
-                                                className="relative z-[3] flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-[10px] font-semibold text-white"
+                                                className="relative z-[3] flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-700 text-[10px] font-semibold text-white"
                                             >
                                                 {initial}
                                             </span>
@@ -270,7 +228,7 @@ export default function HomeHeroV2() {
                                     <div className="min-w-0 text-left">
                                         <p className="text-sm font-semibold tracking-tight text-gray-900">
                                             Trusted by{' '}
-                                            <span className="tabular-nums text-emerald-600">
+                                            <span className="tabular-nums text-emerald-700">
                                                 {totalUsers.toLocaleString()}+
                                             </span>{' '}
                                             professionals
@@ -293,44 +251,6 @@ export default function HomeHeroV2() {
                 </div>
             </section>
 
-            {/* Trust bar */}
-            <section className="border-t border-gray-100 bg-white py-10 lg:py-12">
-                <div className="container mx-auto px-4">
-                    <p className="mb-6 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        Monthly Stats
-                    </p>
-                    <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 sm:flex-row sm:justify-center sm:gap-10 lg:gap-16">
-                        {(
-                            [
-                                { icon: FileText, label: 'Invoices', value: stats.invoices },
-                                { icon: Users, label: 'Unique Visits', value: stats.visitors },
-                                { icon: Eye, label: 'Views', value: stats.pageViews },
-                            ] as const
-                        ).map(({ icon: Icon, label, value }) => (
-                            <div key={label} className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50">
-                                    <Icon className="h-4 w-4 text-emerald-600" aria-hidden />
-                                </div>
-                                <div>
-                                    {stats.loading ? (
-                                        <div className="space-y-1.5">
-                                            <div className="h-4 w-16 animate-pulse rounded bg-gray-200" />
-                                            <div className="h-3 w-20 animate-pulse rounded bg-gray-100" />
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <p className="text-sm font-semibold tabular-nums text-gray-900">
-                                                {formatNumber(value)}+
-                                            </p>
-                                            <p className="text-xs text-gray-500">{label}</p>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
         </>
     )
 }

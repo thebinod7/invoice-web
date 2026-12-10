@@ -69,6 +69,14 @@ export const NAV_LINKS = [
     { href: APP_PATHS.ABOUT, label: 'About Us' },
 ]
 
+// Primary links in the public header (Header2): inline on sm+, in the mobile menu below sm
+export const HEADER_NAV_LINKS = [
+    { label: 'Pricing', href: APP_PATHS.PRICING },
+    { label: 'Blog', href: APP_PATHS.BLOG },
+    { label: 'Features', href: '/#features' },
+    { label: 'Create Invoice', href: APP_PATHS.CREATE_INVOICE },
+]
+
 export const SONNER_CONFIG = {
     duration: 5000, // 5 seconds
 }

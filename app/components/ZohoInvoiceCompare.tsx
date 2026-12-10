@@ -115,7 +115,7 @@ export default function ZohoInvoiceComparisonTable() {
             <div className="mt-12 hidden overflow-hidden rounded-2xl border border-emerald-500 md:block">
                 <table className="w-full border-collapse">
                     <thead>
-                        <tr className="border-b border-emerald-500 bg-emerald-500 text-white">
+                        <tr className="border-b border-emerald-700 bg-emerald-700 text-white">
                             <th className="px-6 py-4 text-left text-sm font-semibold">Feature</th>
                             <th className="px-6 py-4 text-left text-sm font-semibold">Invomaker</th>
                             <th className="px-6 py-4 text-left text-sm font-semibold">

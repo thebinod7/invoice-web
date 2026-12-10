@@ -42,7 +42,7 @@ export default function PromoBanner() {
     if (isLoading || isPremium) return null
 
     return (
-        <div className="border-b border-emerald-700 bg-emerald-600">
+        <div className="border-b border-emerald-800 bg-emerald-700">
             <style>{giftStyles}</style>
             <p className="mx-auto max-w-7xl px-3 py-2 text-center text-xs leading-snug text-white sm:px-4 sm:text-sm">
                 <span
