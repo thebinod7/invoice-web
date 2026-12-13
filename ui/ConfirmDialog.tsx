@@ -14,7 +14,11 @@ interface ConfirmDialogProps {
   handleConfirm?: () => void;
   title?: string;
   message?: string;
-  triggerButton: React.ReactNode;
+  triggerButton?: React.ReactNode;
+  confirmLabel?: string;
+  destructive?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function ConfirmDialog({
@@ -22,10 +26,14 @@ export function ConfirmDialog({
   title,
   message,
   triggerButton,
+  confirmLabel = 'Proceed',
+  destructive = false,
+  open,
+  onOpenChange,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{triggerButton}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {triggerButton && <AlertDialogTrigger asChild>{triggerButton}</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title || 'Confirm Action'}</AlertDialogTitle>
@@ -35,7 +43,12 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleConfirm}>Proceed</AlertDialogAction>
+          <AlertDialogAction
+            onClick={handleConfirm}
+            className={destructive ? 'bg-red-600 text-white hover:bg-red-700' : undefined}
+          >
+            {confirmLabel}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

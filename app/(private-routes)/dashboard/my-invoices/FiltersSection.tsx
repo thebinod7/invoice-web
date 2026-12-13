@@ -1,25 +1,26 @@
 'use client'
 
+import { InvoiceTabKey } from '@/app/constants/invoice-list'
 import SearchBar from './Searchbar'
 import StatusFilter from './StatusFilter'
 
 interface FiltersSectionProps {
     search: string
     onSearchChange: (value: string) => void
-    status: string
-    onStatusChange: (value: string) => void
+    tab: InvoiceTabKey
+    onTabChange: (value: InvoiceTabKey) => void
 }
 
 export default function FiltersSection({
     search,
     onSearchChange,
-    status,
-    onStatusChange,
+    tab,
+    onTabChange,
 }: FiltersSectionProps) {
     return (
-        <div className="flex flex-col sm:flex-row gap-2 md:gap-3 mb-4 md:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
+            <StatusFilter value={tab} onChange={onTabChange} />
             <SearchBar value={search} onChange={onSearchChange} />
-            <StatusFilter value={status} onChange={onStatusChange} />
         </div>
     )
 }

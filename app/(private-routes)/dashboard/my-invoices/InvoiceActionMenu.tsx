@@ -2,64 +2,60 @@
 
 import { INVOICE_STATUS } from '@/app/constants'
 import { API_ROUTES } from '@/app/constants/api-routes'
+import { INVOICE_MENU_SHORTCUTS } from '@/app/constants/invoice-list'
 import { QUERY_KEYS } from '@/app/constants/query-keys'
 import { useAppContext } from '@/app/context/useAppContext'
 import { isForbidden, sanitizeError } from '@/app/helpers'
 import { API_BASE_URL } from '@/app/helpers/config'
-import { delRequest, patchRequest, postRequest } from '@/app/helpers/request'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { GlobalModal } from '@/ui/GlobalModal'
+import { delRequest, patchRequest } from '@/app/helpers/request'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuShortcut,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { UpgradePlanModal } from '@/ui/UpgradePlanModal'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlarmClock, CheckCheck, Download, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { MoreHorizontal } from 'lucide-react'
+import { KeyboardEvent, useState } from 'react'
 import { toast } from 'sonner'
 
 const ACTIONS = {
-    MARK_AS_PAID: 'MARK_AS_PAID',
-    DOWNLOAD_NOW: 'DOWNLOAD_NOW',
-    SEND_REMINDER: 'SEND_REMINDER',
+    VIEW_INVOICE: 'VIEW_INVOICE',
     EDIT_INVOICE: 'EDIT_INVOICE',
+    MARK_AS_PAID: 'MARK_AS_PAID',
+    DOWNLOAD_PDF: 'DOWNLOAD_PDF',
     DELETE_INVOICE: 'DELETE_INVOICE',
-}
+} as const
 
-const actionItems = [
-    { icon: CheckCheck, label: 'Mark as Paid', action: ACTIONS.MARK_AS_PAID },
-    { icon: Download, label: 'Download Now', action: ACTIONS.DOWNLOAD_NOW },
-    { icon: AlarmClock, label: 'Send Reminder', action: ACTIONS.SEND_REMINDER },
-    { icon: Pencil, label: 'Edit Invoice', action: ACTIONS.EDIT_INVOICE },
+type Action = (typeof ACTIONS)[keyof typeof ACTIONS]
+
+const actionItems: { label: string; action: Action; shortcut: { key: string; hint: string } }[] = [
+    { label: 'View invoice', action: ACTIONS.VIEW_INVOICE, shortcut: INVOICE_MENU_SHORTCUTS.VIEW },
+    { label: 'Edit', action: ACTIONS.EDIT_INVOICE, shortcut: INVOICE_MENU_SHORTCUTS.EDIT },
+    {
+        label: 'Mark as paid',
+        action: ACTIONS.MARK_AS_PAID,
+        shortcut: INVOICE_MENU_SHORTCUTS.MARK_AS_PAID,
+    },
+    {
+        label: 'Download PDF',
+        action: ACTIONS.DOWNLOAD_PDF,
+        shortcut: INVOICE_MENU_SHORTCUTS.DOWNLOAD_PDF,
+    },
 ]
+
+const ITEM_CLASS =
+    'cursor-pointer rounded-md px-3 py-2 text-sm text-slate-800 focus:bg-slate-50 focus:text-slate-900'
 
 export default function InvoiceActionMenu({ rowId, status }: { rowId: string; status: string }) {
     const queryClient = useQueryClient()
     const { showModal, setShowModal } = useAppContext()
-    const [showReminderModal, setShowReminderModal] = useState<boolean>(false)
-    const [formData, setFormData] = useState({ clientName: '', clientEmail: '' })
-
     const [isOpen, setIsOpen] = useState(false)
-    const menuRef = useRef<HTMLDivElement>(null)
-
-    const sendReminderMutation = useMutation({
-        mutationFn: (payload: any) => {
-            return postRequest(`${API_ROUTES.INVOICES}/send-reminder`, payload)
-        },
-        onError: (error) => {
-            const forbidden = isForbidden(error)
-            if (forbidden) {
-                return setShowModal(true)
-            }
-            toast.error(sanitizeError(error))
-        },
-        onSuccess: () => {
-            setFormData({ clientName: '', clientEmail: '' })
-            setShowReminderModal(false)
-            queryClient.invalidateQueries({
-                queryKey: [QUERY_KEYS.INVOICE.MY_LIST],
-            })
-            toast.success('Reminder email sent successfully!')
-        },
-    })
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
     const markAsPaidMutation = useMutation({
         mutationFn: (payload: any) => {
@@ -115,150 +111,89 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
         window.open(`/edit-invoice/${rowId}`, '_blank')
     }
 
-    const handleMenuItemClick = (action: string) => {
+    const handleDeleteConfirm = () => {
+        toast.loading('Archiving invoice...')
+        archiveInvoiceMutation.mutate({ invoiceId: rowId })
+    }
+
+    const handleMenuItemClick = (action: Action) => {
         setIsOpen(false)
-        if (action === ACTIONS.DOWNLOAD_NOW) return handleDownloadNow()
-        if (action === ACTIONS.DELETE_INVOICE) {
-            toast.loading('Archiving invoice...')
-            return archiveInvoiceMutation.mutate({ invoiceId: rowId })
-        }
+        // There's no invoice view page yet, so View opens the PDF just like Download.
+        if (action === ACTIONS.VIEW_INVOICE || action === ACTIONS.DOWNLOAD_PDF)
+            return handleDownloadNow()
+        if (action === ACTIONS.EDIT_INVOICE) return handleEditClick()
         if (action === ACTIONS.MARK_AS_PAID) {
             toast.loading('Updating status...')
             return markAsPaidMutation.mutate({ invoiceId: rowId, status: INVOICE_STATUS.PAID })
         }
-        if (action === ACTIONS.EDIT_INVOICE) {
-            return handleEditClick()
-        }
-        if (action === ACTIONS.SEND_REMINDER) {
-            return setShowReminderModal(true)
-        }
+        if (action === ACTIONS.DELETE_INVOICE) return setShowDeleteConfirm(true)
     }
 
-    const handleSendReminder = () => {
-        if (!formData.clientName || !formData.clientEmail) {
-            toast.error('Please enter a valid client name and email')
-            return
-        }
-        return sendReminderMutation.mutate({
-            invoiceId: rowId,
-            clientName: formData.clientName,
-            clientEmail: formData.clientEmail,
-        })
+    // Letter shortcuts work any time the menu is open. Enter only means "View" when no item
+    // is highlighted, so arrow-key navigation + Enter still selects the highlighted item.
+    const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return
+        const isEnter = event.key === INVOICE_MENU_SHORTCUTS.VIEW.key
+        if (isEnter && event.target !== event.currentTarget) return
+        const match = actionItems.find(
+            (item) => item.shortcut.key.toLowerCase() === event.key.toLowerCase(),
+        )
+        if (!match) return
+        event.preventDefault()
+        event.stopPropagation()
+        handleMenuItemClick(match.action)
     }
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
-            }
-        }
-
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
 
     return (
         <>
             <UpgradePlanModal showModal={showModal} setShowModal={setShowModal} />
 
-            <GlobalModal
-                isOpen={showReminderModal}
-                onOpenChange={setShowReminderModal}
-                title="Send Reminder"
-                description="Send a gentle reminder to your client via email."
-                size="md"
-                closeOnOutsideClick={true}
-                processing={sendReminderMutation.isPending}
-                actions={[
-                    {
-                        label: 'Cancel',
-                        onClick: () => setShowReminderModal(false),
-                        variant: 'outline',
-                    },
-                    {
-                        label: 'Send Reminder',
-                        onClick: handleSendReminder,
-                        variant: 'default',
-                    },
-                ]}
-            >
-                <div className="px-4 pb-0">
-                    <form className="space-y-2">
-                        <div className="space-y-1">
-                            <Label htmlFor="clientName" className="text-sm font-medium">
-                                Client Name
-                            </Label>
-                            <Input
-                                id="clientName"
-                                name="clientName"
-                                type="text"
-                                placeholder="eg: Jon Snow"
-                                className="h-10"
-                                value={formData.clientName}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        clientName: e.target.value,
-                                    })
-                                }
-                            />
-                        </div>
+            <ConfirmDialog
+                open={showDeleteConfirm}
+                onOpenChange={setShowDeleteConfirm}
+                title="Delete invoice?"
+                message="This invoice will be archived and removed from your list."
+                confirmLabel="Delete"
+                destructive
+                handleConfirm={handleDeleteConfirm}
+            />
 
-                        <div className="space-y-1">
-                            <Label htmlFor="clientEmail" className="text-sm font-medium">
-                                Client Email{' '}
-                            </Label>
-                            <Input
-                                id="clientEmail"
-                                name="clientEmail"
-                                type="email"
-                                placeholder="eg: jon@example.com"
-                                className="h-10"
-                                value={formData.clientEmail}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        clientEmail: e.target.value,
-                                    })
-                                }
-                            />
-                        </div>
-                    </form>
-                </div>
-            </GlobalModal>
-
-            <div className="relative" ref={menuRef}>
-                <button
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
-                    aria-label="More options"
+            <DropdownMenu modal={false} open={isOpen} onOpenChange={setIsOpen}>
+                <DropdownMenuTrigger asChild>
+                    <button
+                        className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
+                        aria-label="More options"
+                    >
+                        <MoreHorizontal size={16} />
+                    </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                    align="end"
+                    sideOffset={6}
+                    onKeyDown={handleMenuKeyDown}
+                    className="w-56 rounded-xl border-slate-200 p-1.5 shadow-lg"
                 >
-                    <MoreHorizontal size={16} />
-                </button>
-
-                {isOpen && (
-                    <div className="absolute right-0 top-full mt-1.5 w-40 bg-white border border-slate-200 rounded-lg shadow-lg z-50 overflow-hidden py-1">
-                        {actionItems.map(({ icon: Icon, label, action }) => (
-                            <button
-                                key={label}
-                                onClick={() => handleMenuItemClick(action)}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-slate-600 hover:bg-slate-50 transition-colors text-left"
-                            >
-                                <Icon size={14} className="text-slate-400" />
-                                <span>{label}</span>
-                            </button>
-                        ))}
-                        <div className="h-px bg-slate-100 my-1" />
-                        <button
-                            onClick={() => handleMenuItemClick(ACTIONS.DELETE_INVOICE)}
-                            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
+                    {actionItems.map(({ label, action, shortcut }) => (
+                        <DropdownMenuItem
+                            key={action}
+                            onSelect={() => handleMenuItemClick(action)}
+                            className={ITEM_CLASS}
                         >
-                            <Trash2 size={14} className="text-red-500" />
-                            <span>Delete</span>
-                        </button>
-                    </div>
-                )}
-            </div>
+                            {label}
+                            <DropdownMenuShortcut className="font-mono tracking-normal text-slate-400 opacity-100">
+                                {shortcut.hint}
+                            </DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator className="mx-1 my-1.5 bg-slate-100" />
+                    <DropdownMenuItem
+                        onSelect={() => handleMenuItemClick(ACTIONS.DELETE_INVOICE)}
+                        className={`${ITEM_CLASS} text-red-600 focus:bg-red-50 focus:text-red-600`}
+                    >
+                        Delete…
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </>
     )
 }

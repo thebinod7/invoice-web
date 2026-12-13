@@ -1,3 +1,11 @@
+import { INVOICE_STATUS } from '@/app/constants'
+import {
+    INVOICE_DATE_LOCALE,
+    INVOICE_DISPLAY_STATUS,
+    InvoiceDisplayStatus,
+    MS_PER_DAY,
+} from '@/app/constants/invoice-list'
+
 export interface Invoice {
     _id: string
     currency: string
@@ -9,15 +17,69 @@ export interface Invoice {
     invoiceNumber: string
     receiverDetails: string
     dueDate: string
+    paidAt?: string
 }
 
-export const getStatusStyles = (status: 'PAID' | 'SENT' | 'CREATED' | 'OVERDUE' | 'CANCELLED') => {
-    const styles = {
-        PAID: { bg: 'bg-green-50', text: 'text-green-700', dot: 'bg-green-500' },
-        SENT: { bg: 'bg-slate-50', text: 'text-slate-700', dot: 'bg-slate-400' },
-        OVERDUE: { bg: 'bg-red-50', text: 'text-red-700', dot: 'bg-red-500' },
-        CREATED: { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' },
-        CANCELLED: { bg: 'bg-gray-50', text: 'text-gray-700', dot: 'bg-gray-500' },
+export const getStatusStyles = (status: InvoiceDisplayStatus) => {
+    const styles: Record<InvoiceDisplayStatus, { bg: string; text: string; dot: string }> = {
+        PAID: { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-600' },
+        SENT: { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-600' },
+        OVERDUE: { bg: 'bg-red-50', text: 'text-red-600', dot: 'bg-red-600' },
+        DRAFT: { bg: 'bg-slate-100', text: 'text-slate-600', dot: 'bg-slate-500' },
+        CANCELLED: { bg: 'bg-slate-100', text: 'text-slate-500', dot: 'bg-slate-400' },
     }
-    return styles[status]
+    return styles[status] ?? styles.DRAFT
+}
+
+// Whole days from today to the given date (negative = in the past).
+export const daysUntil = (date: string) => {
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    const target = new Date(date)
+    target.setHours(0, 0, 0, 0)
+    return Math.round((target.getTime() - startOfToday.getTime()) / MS_PER_DAY)
+}
+
+export const getDisplayStatus = (invoice: Invoice): InvoiceDisplayStatus => {
+    switch (invoice.status) {
+        case INVOICE_STATUS.PAID:
+            return INVOICE_DISPLAY_STATUS.PAID
+        case INVOICE_STATUS.CANCELLED:
+            return INVOICE_DISPLAY_STATUS.CANCELLED
+        case INVOICE_STATUS.SENT:
+            return invoice.dueDate && daysUntil(invoice.dueDate) < 0
+                ? INVOICE_DISPLAY_STATUS.OVERDUE
+                : INVOICE_DISPLAY_STATUS.SENT
+        default:
+            return INVOICE_DISPLAY_STATUS.DRAFT
+    }
+}
+
+// "Dec 30, 2025"
+export const formatShortDate = (date: string) =>
+    new Date(date).toLocaleDateString(INVOICE_DATE_LOCALE, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    })
+
+// "Jan 4"
+export const formatMonthDay = (date: string) =>
+    new Date(date).toLocaleDateString(INVOICE_DATE_LOCALE, { month: 'short', day: 'numeric' })
+
+// receiverDetails is free text: first line is the client name, the rest is shown as a subtitle.
+export const parseReceiver = (receiverDetails = '') => {
+    const lines = receiverDetails
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+    const name = lines[0] ?? ''
+    const subtitle = lines.slice(1).join(' · ')
+    const initials = name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word.charAt(0).toUpperCase())
+        .join('')
+    return { name, subtitle, initials }
 }

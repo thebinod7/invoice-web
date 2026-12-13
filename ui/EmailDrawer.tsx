@@ -6,7 +6,7 @@ import { QUERY_KEYS } from '@/app/constants/query-keys'
 import { useAppContext } from '@/app/context/useAppContext'
 import { isForbidden, sanitizeError } from '@/app/helpers'
 import { postRequest } from '@/app/helpers/request'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonProps } from '@/components/ui/button'
 import {
     Drawer,
     DrawerClose,
@@ -34,9 +34,15 @@ const MAX_MESSAGE_LENGTH = 150
 export default function EmailDrawer({
     invoiceId,
     allowedFeatures,
+    triggerLabel = 'Send',
+    triggerClassName,
+    triggerVariant = 'default',
 }: {
     invoiceId: string
     allowedFeatures: Record<string, any>
+    triggerLabel?: string
+    triggerClassName?: string
+    triggerVariant?: ButtonProps['variant']
 }) {
     const queryClient = useQueryClient()
     const { showModal, setShowModal } = useAppContext()
@@ -106,8 +112,13 @@ export default function EmailDrawer({
             <UpgradePlanModal showModal={showModal} setShowModal={setShowModal} />
             <Drawer open={open} onOpenChange={setOpen}>
                 <DrawerTrigger asChild>
-                    <Button size={'sm'} variant="default" onClick={() => setOpen(true)}>
-                        Send
+                    <Button
+                        size={'sm'}
+                        variant={triggerVariant}
+                        className={triggerClassName}
+                        onClick={() => setOpen(true)}
+                    >
+                        {triggerLabel}
                     </Button>
                 </DrawerTrigger>
                 <DrawerContent>
