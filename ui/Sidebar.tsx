@@ -159,11 +159,11 @@ export default function Sidebar({ pathname, collapsed }: SidebarProps) {
     text-white
     text-sm
     rounded-lg
-    bg-emerald-500
-    border border-transparent
+    bg-emerald-700
+    border border-emerald-800
     py-2
     shadow-md
-    hover:bg-emerald-600
+    hover:bg-emerald-800
     transition-colors"
                 >
                     Subscribe for more →
