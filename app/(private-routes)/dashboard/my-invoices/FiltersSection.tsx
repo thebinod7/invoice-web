@@ -9,6 +9,7 @@ interface FiltersSectionProps {
     onSearchChange: (value: string) => void
     tab: InvoiceTabKey
     onTabChange: (value: InvoiceTabKey) => void
+    tabCounts?: Record<InvoiceTabKey, number>
 }
 
 export default function FiltersSection({
@@ -16,10 +17,11 @@ export default function FiltersSection({
     onSearchChange,
     tab,
     onTabChange,
+    tabCounts,
 }: FiltersSectionProps) {
     return (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
-            <StatusFilter value={tab} onChange={onTabChange} />
+            <StatusFilter value={tab} onChange={onTabChange} counts={tabCounts} />
             <SearchBar value={search} onChange={onSearchChange} />
         </div>
     )

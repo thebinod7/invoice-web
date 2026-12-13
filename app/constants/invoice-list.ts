@@ -31,23 +31,18 @@ export const INVOICE_TAB_KEYS = {
 
 export type InvoiceTabKey = (typeof INVOICE_TAB_KEYS)[keyof typeof INVOICE_TAB_KEYS]
 
-// apiStatus is what gets sent to the backend; overdueOnly narrows the result
-// client-side since the API has no OVERDUE status.
+// apiStatus and overdue are sent to the backend as filters. Overdue is its own
+// filter because the API has no OVERDUE status.
 export const INVOICE_TABS: {
     key: InvoiceTabKey
     label: string
-    apiStatus: string
-    overdueOnly?: boolean
+    apiStatus?: string
+    overdue?: boolean
 }[] = [
-    { key: INVOICE_TAB_KEYS.ALL, label: 'All', apiStatus: '' },
+    { key: INVOICE_TAB_KEYS.ALL, label: 'All' },
     { key: INVOICE_TAB_KEYS.DRAFT, label: 'Draft', apiStatus: INVOICE_STATUS.CREATED },
     { key: INVOICE_TAB_KEYS.SENT, label: 'Sent', apiStatus: INVOICE_STATUS.SENT },
-    {
-        key: INVOICE_TAB_KEYS.OVERDUE,
-        label: 'Overdue',
-        apiStatus: INVOICE_STATUS.SENT,
-        overdueOnly: true,
-    },
+    { key: INVOICE_TAB_KEYS.OVERDUE, label: 'Overdue', overdue: true },
     { key: INVOICE_TAB_KEYS.PAID, label: 'Paid', apiStatus: INVOICE_STATUS.PAID },
 ]
 
@@ -56,20 +51,6 @@ export const INVOICE_DATE_LOCALE = 'en-US'
 export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 // ---- Sample data (UI placeholders until the API provides these) ----
-
-export const SAMPLE_INVOICE_TAB_COUNTS: Record<InvoiceTabKey, number> = {
-    ALL: 6,
-    DRAFT: 1,
-    SENT: 1,
-    OVERDUE: 2,
-    PAID: 2,
-}
-
-export const SAMPLE_INVOICE_SUMMARY = {
-    outstanding: { amount: 173879.46, count: 3 },
-    overdue: { amount: 170249.46, count: 2, oldestDays: 348 },
-    paid: { amount: 2262.9, count: 2 },
-}
 
 // Used as the "Paid <date>" value when an invoice has no paidAt from the API.
 export const SAMPLE_PAID_AT = '2026-01-04'

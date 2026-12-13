@@ -31,13 +31,12 @@ export const getStatusStyles = (status: InvoiceDisplayStatus) => {
     return styles[status] ?? styles.DRAFT
 }
 
-// Whole days from today to the given date (negative = in the past).
+// Whole UTC days from today to the given date (negative = in the past).
+// Due dates are stored as UTC midnight and the backend decides overdue by UTC day.
 export const daysUntil = (date: string) => {
-    const startOfToday = new Date()
-    startOfToday.setHours(0, 0, 0, 0)
-    const target = new Date(date)
-    target.setHours(0, 0, 0, 0)
-    return Math.round((target.getTime() - startOfToday.getTime()) / MS_PER_DAY)
+    const startOfToday = new Date().setUTCHours(0, 0, 0, 0)
+    const target = new Date(date).setUTCHours(0, 0, 0, 0)
+    return Math.round((target - startOfToday) / MS_PER_DAY)
 }
 
 export const getDisplayStatus = (invoice: Invoice): InvoiceDisplayStatus => {
@@ -55,12 +54,13 @@ export const getDisplayStatus = (invoice: Invoice): InvoiceDisplayStatus => {
     }
 }
 
-// "Dec 30, 2025"
+// "Dec 30, 2025". For due dates: shown in UTC so the day matches the one the user picked.
 export const formatShortDate = (date: string) =>
     new Date(date).toLocaleDateString(INVOICE_DATE_LOCALE, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
     })
 
 // "Jan 4"

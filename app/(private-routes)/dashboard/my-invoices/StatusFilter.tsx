@@ -1,18 +1,16 @@
 'use client'
 
-import {
-    INVOICE_TABS,
-    InvoiceTabKey,
-    SAMPLE_INVOICE_TAB_COUNTS,
-} from '@/app/constants/invoice-list'
+import { INVOICE_TABS, InvoiceTabKey } from '@/app/constants/invoice-list'
 import { cn } from '@/lib/utils'
 
 interface StatusFilterProps {
     value: InvoiceTabKey
     onChange: (value: InvoiceTabKey) => void
+    // Undefined until loaded (or if the request failed): no number is shown.
+    counts?: Record<InvoiceTabKey, number>
 }
 
-export default function StatusFilter({ value, onChange }: StatusFilterProps) {
+export default function StatusFilter({ value, onChange, counts }: StatusFilterProps) {
     return (
         <div
             role="tablist"
@@ -35,9 +33,11 @@ export default function StatusFilter({ value, onChange }: StatusFilterProps) {
                         )}
                     >
                         {tab.label}
-                        <span className="text-xs text-slate-400 tabular-nums">
-                            {SAMPLE_INVOICE_TAB_COUNTS[tab.key]}
-                        </span>
+                        {counts && (
+                            <span className="text-xs text-slate-400 tabular-nums">
+                                {counts[tab.key]}
+                            </span>
+                        )}
                     </button>
                 )
             })}
