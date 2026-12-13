@@ -13,7 +13,7 @@ interface SearchBarProps {
 export default function SearchBar({
     value,
     onChange,
-    placeholder = 'Search client or invoice #',
+    placeholder = 'Search invoice number',
 }: SearchBarProps) {
     const inputRef = useRef<HTMLInputElement>(null)
 

@@ -50,11 +50,6 @@ export const INVOICE_SEARCH_SHORTCUT_KEY = '/'
 export const INVOICE_DATE_LOCALE = 'en-US'
 export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
-// ---- Sample data (UI placeholders until the API provides these) ----
-
-// Used as the "Paid <date>" value when an invoice has no paidAt from the API.
-export const SAMPLE_PAID_AT = '2026-01-04'
-
 // Keyboard shortcuts available while an invoice's ⋯ menu is open.
 // `key` is matched case-insensitively against KeyboardEvent.key; `hint` is what the menu shows.
 export const INVOICE_MENU_SHORTCUTS = {

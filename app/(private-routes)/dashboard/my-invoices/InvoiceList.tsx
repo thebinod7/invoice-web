@@ -18,7 +18,7 @@ export default function InvoiceList({ invoices, isLoading }: InvoiceListProps) {
     if (invoices.length === 0 && !isLoading) {
         return (
             <div className="py-12 text-center bg-white border border-slate-200 rounded-xl">
-                <p className="text-slate-400 text-sm">No invoices found</p>
+                <p className="text-slate-400 text-sm">No matching result</p>
             </div>
         )
     }
@@ -40,11 +40,7 @@ export default function InvoiceList({ invoices, isLoading }: InvoiceListProps) {
                 </TableHeader>
                 <TableBody>
                     {invoices.map((invoice) => (
-                        <InvoiceCard
-                            key={invoice._id}
-                            invoice={invoice}
-                            cu={currentUser}
-                        />
+                        <InvoiceCard key={invoice._id} invoice={invoice} cu={currentUser} />
                     ))}
                 </TableBody>
             </Table>

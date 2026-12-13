@@ -17,7 +17,6 @@ export interface Invoice {
     invoiceNumber: string
     receiverDetails: string
     dueDate: string
-    paidAt?: string
 }
 
 export const getStatusStyles = (status: InvoiceDisplayStatus) => {
@@ -62,10 +61,6 @@ export const formatShortDate = (date: string) =>
         year: 'numeric',
         timeZone: 'UTC',
     })
-
-// "Jan 4"
-export const formatMonthDay = (date: string) =>
-    new Date(date).toLocaleDateString(INVOICE_DATE_LOCALE, { month: 'short', day: 'numeric' })
 
 // receiverDetails is free text: first line is the client name, the rest is shown as a subtitle.
 export const parseReceiver = (receiverDetails = '') => {

@@ -2,14 +2,13 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { Lock } from 'lucide-react'
+import { Check, Lock } from 'lucide-react'
 import { formatCurrency } from '@/app/helpers'
 import InvoiceActionMenu from './InvoiceActionMenu'
 import SendReminderModal from './SendReminderModal'
 import {
     Invoice,
     daysUntil,
-    formatMonthDay,
     formatShortDate,
     getDisplayStatus,
     getStatusStyles,
@@ -20,7 +19,6 @@ import {
     INVOICE_DISPLAY_STATUS,
     INVOICE_DISPLAY_STATUS_LABEL,
     InvoiceDisplayStatus,
-    SAMPLE_PAID_AT,
 } from '@/app/constants/invoice-list'
 import { useAuthContext } from '@/app/context/useAuthContext'
 import { ICurrentUser } from '@/app/types'
@@ -44,16 +42,9 @@ const ACTION_SECONDARY = cn(
 function DueCell({ invoice, status }: { invoice: Invoice; status: InvoiceDisplayStatus }) {
     if (status === INVOICE_DISPLAY_STATUS.PAID) {
         return (
-            <>
-                <div className="text-slate-900">
-                    Paid {formatMonthDay(invoice.paidAt || SAMPLE_PAID_AT)}
-                </div>
-                {invoice.dueDate && (
-                    <div className="text-xs text-slate-400 mt-0.5">
-                        Due {formatShortDate(invoice.dueDate)}
-                    </div>
-                )}
-            </>
+            <div className="text-slate-900">
+                {invoice.dueDate ? `Due ${formatShortDate(invoice.dueDate)}` : 'No due date'}
+            </div>
         )
     }
 
@@ -92,9 +83,10 @@ function PrimaryAction({
 }) {
     if (status === INVOICE_DISPLAY_STATUS.PAID) {
         return (
-            <Button variant="outline" className={ACTION_SECONDARY}>
-                Receipt
-            </Button>
+            <span className="inline-flex h-9 items-center gap-1.5 px-5 text-sm font-medium text-emerald-600">
+                <Check size={16} aria-hidden="true" />
+                Done
+            </span>
         )
     }
 
@@ -111,23 +103,14 @@ function PrimaryAction({
         )
     }
 
-    return (
-        <RemindButton
-            invoiceId={invoice._id}
-            primary={status === INVOICE_DISPLAY_STATUS.OVERDUE}
-        />
-    )
+    return <RemindButton invoiceId={invoice._id} />
 }
 
-function RemindButton({ invoiceId, primary }: { invoiceId: string; primary: boolean }) {
+function RemindButton({ invoiceId }: { invoiceId: string }) {
     const [open, setOpen] = useState(false)
     return (
         <>
-            <Button
-                variant={primary ? 'default' : 'outline'}
-                className={primary ? ACTION_PRIMARY : ACTION_SECONDARY}
-                onClick={() => setOpen(true)}
-            >
+            <Button variant="outline" className={ACTION_SECONDARY} onClick={() => setOpen(true)}>
                 Remind
             </Button>
             <SendReminderModal invoiceId={invoiceId} open={open} onOpenChange={setOpen} />

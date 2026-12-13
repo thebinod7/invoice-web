@@ -61,21 +61,21 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
         mutationFn: (payload: any) => {
             return patchRequest(`${API_ROUTES.INVOICES}/${payload.invoiceId}/status`, payload)
         },
-        onError: (error) => {
+        // Reusing the loading toast's id swaps it for the result, which then times out normally.
+        onMutate: () => ({ toastId: toast.loading('Updating status...') }),
+        onError: (error, _payload, context) => {
             const forbidden = isForbidden(error)
             if (forbidden) {
+                toast.dismiss(context?.toastId)
                 return setShowModal(true)
             }
-            toast.error(sanitizeError(error))
+            toast.error(sanitizeError(error), { id: context?.toastId })
         },
-        onSuccess: () => {
+        onSuccess: (_data, _payload, context) => {
             queryClient.invalidateQueries({
                 queryKey: [QUERY_KEYS.INVOICE.MY_LIST],
             })
-            toast.success('Invoice marked as paid!')
-        },
-        onSettled: () => {
-            toast.dismiss()
+            toast.success('Invoice marked as paid!', { id: context.toastId })
         },
     })
 
@@ -83,17 +83,15 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
         mutationFn: (payload: any) => {
             return delRequest(`${API_ROUTES.INVOICES}/${payload.invoiceId}`)
         },
-        onError: (error) => {
-            toast.error(sanitizeError(error))
+        onMutate: () => ({ toastId: toast.loading('Archiving invoice...') }),
+        onError: (error, _payload, context) => {
+            toast.error(sanitizeError(error), { id: context?.toastId })
         },
-        onSuccess: () => {
+        onSuccess: (_data, _payload, context) => {
             queryClient.invalidateQueries({
                 queryKey: [QUERY_KEYS.INVOICE.MY_LIST],
             })
-            toast.success('Invoice archived successfully!')
-        },
-        onSettled: () => {
-            toast.dismiss()
+            toast.success('Invoice archived successfully!', { id: context.toastId })
         },
     })
 
@@ -112,18 +110,21 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
     }
 
     const handleDeleteConfirm = () => {
-        toast.loading('Archiving invoice...')
         archiveInvoiceMutation.mutate({ invoiceId: rowId })
     }
 
+    const isActionDisabled = (action: Action) =>
+        action === ACTIONS.MARK_AS_PAID && status === INVOICE_STATUS.PAID
+
     const handleMenuItemClick = (action: Action) => {
+        // Also covers keyboard shortcuts, which bypass the disabled menu item.
+        if (isActionDisabled(action)) return
         setIsOpen(false)
         // There's no invoice view page yet, so View opens the PDF just like Download.
         if (action === ACTIONS.VIEW_INVOICE || action === ACTIONS.DOWNLOAD_PDF)
             return handleDownloadNow()
         if (action === ACTIONS.EDIT_INVOICE) return handleEditClick()
         if (action === ACTIONS.MARK_AS_PAID) {
-            toast.loading('Updating status...')
             return markAsPaidMutation.mutate({ invoiceId: rowId, status: INVOICE_STATUS.PAID })
         }
         if (action === ACTIONS.DELETE_INVOICE) return setShowDeleteConfirm(true)
@@ -176,6 +177,7 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
                     {actionItems.map(({ label, action, shortcut }) => (
                         <DropdownMenuItem
                             key={action}
+                            disabled={isActionDisabled(action)}
                             onSelect={() => handleMenuItemClick(action)}
                             className={ITEM_CLASS}
                         >

@@ -83,17 +83,14 @@ export default function EmailDrawer({
             queryClient.invalidateQueries({
                 queryKey: [QUERY_KEYS.INVOICE.MY_LIST],
             })
-            toast.success('Invoice sent successfully!')
-            setOpen(false)
-        },
-        onSettled: () => {
             setFormData({
                 clientName: '',
                 clientEmail: '',
                 subject: '',
                 message: '',
             })
-            toast.dismiss()
+            toast.success('Invoice sent successfully!')
+            setOpen(false)
         },
     })
 
