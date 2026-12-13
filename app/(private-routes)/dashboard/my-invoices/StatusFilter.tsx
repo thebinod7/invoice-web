@@ -15,7 +15,7 @@ export default function StatusFilter({ value, onChange, counts }: StatusFilterPr
         <div
             role="tablist"
             aria-label="Filter invoices by status"
-            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1 overflow-x-auto max-w-full"
+            className="inline-flex items-center self-start gap-1 rounded-lg bg-slate-100 p-1 overflow-x-auto max-w-full"
         >
             {INVOICE_TABS.map((tab) => {
                 const isActive = value === tab.key
@@ -26,7 +26,7 @@ export default function StatusFilter({ value, onChange, counts }: StatusFilterPr
                         aria-selected={isActive}
                         onClick={() => onChange(tab.key)}
                         className={cn(
-                            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm transition-colors',
+                            'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-1.5 text-sm transition-colors',
                             isActive
                                 ? 'bg-white font-medium text-slate-900 shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900',

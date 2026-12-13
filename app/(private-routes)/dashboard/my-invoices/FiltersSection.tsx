@@ -20,7 +20,7 @@ export default function FiltersSection({
     tabCounts,
 }: FiltersSectionProps) {
     return (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 mb-4 md:mb-6">
             <StatusFilter value={tab} onChange={onTabChange} counts={tabCounts} />
             <SearchBar value={search} onChange={onSearchChange} />
         </div>

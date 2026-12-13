@@ -118,8 +118,8 @@ export default function EmailDrawer({
                         {triggerLabel}
                     </Button>
                 </DrawerTrigger>
-                <DrawerContent>
-                    <div className="flex justify-center">
+                <DrawerContent className="max-h-[92dvh]">
+                    <div className="flex min-h-0 justify-center overflow-y-auto">
                         <div className="w-full max-w-sm">
                             <DrawerHeader>
                                 <DrawerTitle>

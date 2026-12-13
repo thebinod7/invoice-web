@@ -162,7 +162,7 @@ export default function InvoiceActionMenu({ rowId, status }: { rowId: string; st
             <DropdownMenu modal={false} open={isOpen} onOpenChange={setIsOpen}>
                 <DropdownMenuTrigger asChild>
                     <button
-                        className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
+                        className="p-2.5 xl:p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
                         aria-label="More options"
                     >
                         <MoreHorizontal size={16} />

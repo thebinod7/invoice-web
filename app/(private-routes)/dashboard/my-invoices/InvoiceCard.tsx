@@ -83,7 +83,7 @@ function PrimaryAction({
 }) {
     if (status === INVOICE_DISPLAY_STATUS.PAID) {
         return (
-            <span className="inline-flex h-9 items-center gap-1.5 px-5 text-sm font-medium text-emerald-600">
+            <span className="inline-flex h-9 items-center gap-1.5 px-2 text-sm font-medium text-emerald-600 xl:px-5">
                 <Check size={16} aria-hidden="true" />
                 Done
             </span>
@@ -125,9 +125,9 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
     const { name, subtitle, initials } = parseReceiver(invoice.receiverDetails)
 
     return (
-        <TableRow className="border-slate-100 hover:bg-slate-50/60">
+        <TableRow className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-4 border-slate-100 hover:bg-slate-50/60 xl:table-row xl:p-0">
             {/* Client */}
-            <TableCell className="pl-5 pr-3 py-4 max-w-[320px]">
+            <TableCell className="col-span-2 row-start-1 p-0 xl:pl-5 xl:pr-3 xl:py-4 xl:max-w-[320px]">
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-semibold text-slate-600">
                         {initials || '—'}
@@ -144,22 +144,22 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
             </TableCell>
 
             {/* Invoice # */}
-            <TableCell className="px-3 py-4 font-mono text-sm text-slate-700 whitespace-nowrap">
+            <TableCell className="col-start-1 row-start-2 p-0 font-mono text-sm text-slate-700 break-all xl:px-3 xl:py-4 xl:whitespace-nowrap">
                 {invoice.invoiceNumber}
             </TableCell>
 
             {/* Due */}
-            <TableCell className="px-3 py-4 text-sm whitespace-nowrap">
+            <TableCell className="col-start-1 row-start-3 p-0 text-sm xl:px-3 xl:py-4 xl:whitespace-nowrap">
                 <DueCell invoice={invoice} status={status} />
             </TableCell>
 
             {/* Amount */}
-            <TableCell className="px-3 py-4 text-right text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+            <TableCell className="col-start-2 row-start-2 p-0 xl:px-3 xl:py-4 text-right text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                 {formatCurrency(invoice.grandTotal, invoice.currency)}
             </TableCell>
 
             {/* Status */}
-            <TableCell className="px-3 py-4 pl-6">
+            <TableCell className="col-start-2 row-start-3 p-0 text-right xl:text-left xl:pl-6 xl:pr-3 xl:py-4">
                 <span
                     className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${styles.bg} ${styles.text}`}
                 >
@@ -169,7 +169,7 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
             </TableCell>
 
             {/* Actions */}
-            <TableCell className="pl-3 pr-5 py-4">
+            <TableCell className="col-span-2 row-start-4 p-0 xl:pl-3 xl:pr-5 xl:py-4">
                 <div className="flex items-center justify-end gap-2">
                     <PrimaryAction invoice={invoice} status={status} cu={cu} />
                     {isPremium ? (
@@ -178,7 +178,7 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
                         <Link
                             title="Upgrade to unlock invoice actions"
                             href={APP_PATHS.DASHBOARD.SUBSCRIPTION}
-                            className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-2.5 xl:p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
                             aria-label="Upgrade to unlock more invoice actions"
                         >
                             <Lock size={16} />

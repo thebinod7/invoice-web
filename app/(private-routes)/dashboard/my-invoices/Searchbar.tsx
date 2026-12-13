@@ -39,7 +39,7 @@ export default function SearchBar({
     }, [])
 
     return (
-        <div className="relative w-full sm:w-80">
+        <div className="relative w-full xl:w-80">
             <Search
                 size={16}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
@@ -50,7 +50,7 @@ export default function SearchBar({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full h-10 pl-10 pr-10 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 focus:border-slate-300 transition-all"
+                className="w-full h-10 pl-10 pr-10 bg-white border border-slate-200 rounded-lg text-base md:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200 focus:border-slate-300 transition-all"
             />
             {value ? (
                 <button
@@ -61,7 +61,7 @@ export default function SearchBar({
                     <X size={16} />
                 </button>
             ) : (
-                <kbd className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex h-5 min-w-5 items-center justify-center rounded border border-slate-200 px-1 font-sans text-xs text-slate-400">
+                <kbd className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none hidden md:inline-flex h-5 min-w-5 items-center justify-center rounded border border-slate-200 px-1 font-sans text-xs text-slate-400">
                     {INVOICE_SEARCH_SHORTCUT_KEY}
                 </kbd>
             )}

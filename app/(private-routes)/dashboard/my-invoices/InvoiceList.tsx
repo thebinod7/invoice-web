@@ -25,8 +25,9 @@ export default function InvoiceList({ invoices, isLoading }: InvoiceListProps) {
 
     return (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <Table className="min-w-[960px]">
-                <TableHeader>
+            {/* Below xl each row is laid out as a card (see InvoiceCard) and the header is hidden. */}
+            <Table className="block xl:table xl:min-w-[960px]">
+                <TableHeader className="hidden xl:table-header-group">
                     <TableRow className="border-slate-200 hover:bg-transparent">
                         <TableHead className={`${HEAD_CLASS} pl-5`}>Client</TableHead>
                         <TableHead className={HEAD_CLASS}>Invoice</TableHead>
@@ -38,7 +39,7 @@ export default function InvoiceList({ invoices, isLoading }: InvoiceListProps) {
                         </TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className="block xl:table-row-group">
                     {invoices.map((invoice) => (
                         <InvoiceCard key={invoice._id} invoice={invoice} cu={currentUser} />
                     ))}

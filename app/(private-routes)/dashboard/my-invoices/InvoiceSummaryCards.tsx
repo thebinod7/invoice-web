@@ -59,29 +59,29 @@ export default function InvoiceSummaryCards({ stats, isLoading }: InvoiceSummary
                 <>
                     <p
                         className={cn(
-                            'mt-2 text-2xl md:text-3xl font-bold tracking-tight tabular-nums',
+                            'mt-1 lg:mt-2 text-2xl xl:text-3xl font-bold tracking-tight tabular-nums break-words',
                             card.amountClass,
                         )}
                     >
                         {formatCurrency(card.amount, currency)}
                     </p>
-                    <p className="mt-2 text-sm text-slate-500">{card.caption}</p>
+                    <p className="mt-1 lg:mt-2 text-sm text-slate-500">{card.caption}</p>
                 </>
             )
         }
         if (isLoading) {
             return (
                 <>
-                    <Skeleton className="mt-2 h-8 w-40 md:h-9" />
-                    <Skeleton className="mt-2 h-5 w-32" />
+                    <Skeleton className="mt-1 lg:mt-2 h-8 w-40 xl:h-9" />
+                    <Skeleton className="mt-1 lg:mt-2 h-5 w-32" />
                 </>
             )
         }
         // Failed request: don't present missing data as zero.
         return (
             <>
-                <p className="mt-2 text-2xl md:text-3xl font-bold text-slate-400">—</p>
-                <p className="mt-2 text-sm text-slate-500">Unavailable</p>
+                <p className="mt-1 lg:mt-2 text-2xl xl:text-3xl font-bold text-slate-400">—</p>
+                <p className="mt-1 lg:mt-2 text-sm text-slate-500">Unavailable</p>
             </>
         )
     }
@@ -117,9 +117,12 @@ export default function InvoiceSummaryCards({ stats, isLoading }: InvoiceSummary
                     </div>
                 </div>
             )}
-            <div className="grid grid-cols-1 md:grid-cols-3 bg-white border border-slate-200 rounded-xl divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <div className="grid grid-cols-1 lg:grid-cols-3 bg-white border border-slate-200 rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
                 {cards.map((card) => (
-                    <div key={card.label} className="px-5 py-5 md:px-6 md:py-6">
+                    <div
+                        key={card.label}
+                        className="min-w-0 px-4 py-4 lg:px-5 lg:py-5 xl:px-6 xl:py-6"
+                    >
                         <p className="text-sm text-slate-500">{card.label}</p>
                         {renderValue(card)}
                     </div>

@@ -27,8 +27,8 @@ export default function DashboardLayout({
     <div className="flex h-screen md:bg-gray-50">
       <Sidebar collapsed={isCollapsed} pathname={pathname} />
 
-      <main className="flex-1 flex flex-col min-h-0">
-        <header className="bg-white h-14 border-b border-gray-200 px-6 py-3">
+      <main className="flex-1 flex flex-col min-h-0 min-w-0">
+        <header className="bg-white h-14 border-b border-gray-200 px-3 md:px-6 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-4 flex-shrink-0">
               <button
