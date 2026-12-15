@@ -277,8 +277,8 @@ export default function ConsultantInvoiceGeneratorPage() {
                     <div>
                         <h3 className="font-medium">Is my data stored?</h3>
                         <p>
-                            No. Details stay in your browser while you work on the invoice and are
-                            not saved on our servers for the free generator. Download the PDF if
+                            Yes. Invoice details are saved on our servers when you download your invoice,
+                            even without an account. Download the PDF if
                             you need a lasting copy.
                         </p>
                     </div>

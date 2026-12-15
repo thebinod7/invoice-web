@@ -78,8 +78,8 @@ export default function FreeInvoiceGeneratorPage() {
                         immediately.
                     </li>
                     <li>
-                        <strong>No data stored</strong> — your invoice details stay in your browser,
-                        never on our servers.
+                        <strong>No account needed to download</strong> — your invoice details are saved on
+                        our servers when you download.
                     </li>
                     <li>
                         <strong>No hidden fees</strong> — free means free, no trial periods, no
@@ -246,8 +246,7 @@ export default function FreeInvoiceGeneratorPage() {
                     <div>
                         <h3 className="font-medium">Do I need to create an account?</h3>
                         <p className="mt-2 text-muted-foreground">
-                            No. The tool runs entirely in your browser, so you can fill in details
-                            and export a PDF without signing up. An account is optional if you later
+                            No. You can fill in details and export a PDF without signing up. An account is optional if you later
                             want to save invoices or manage clients.
                         </p>
                     </div>
@@ -263,8 +262,8 @@ export default function FreeInvoiceGeneratorPage() {
                     <div>
                         <h3 className="font-medium">Is my data safe?</h3>
                         <p className="mt-2 text-muted-foreground">
-                            Invoice details stay in your browser while you work and are not stored
-                            on our servers for the free generator flow. Download your PDF when you
+                            Invoice details are saved on our servers when you download your invoice,
+                            even without an account. Download your PDF when you
                             are done if you need a lasting copy.
                         </p>
                     </div>

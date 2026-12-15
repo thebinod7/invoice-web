@@ -1,11 +1,3 @@
-import { MAX_FILE_SIZE_PRO } from '.'
-import {
-    INVOICE_EMAIL_LIMIT_PERIOD,
-    STARTER_CLIENT_LIMIT,
-    STARTER_EMAIL_LIMIT,
-    STARTER_PRICE,
-} from './plan'
-
 export const CATEGORIES = ['All', 'Insights', 'Guide'];
 
 export const BLOG_ARTICLES = [
@@ -83,19 +75,19 @@ export const BLOG_ARTICLES = [
 export const FAQS = [
     {
         question: 'Is Invomaker free to use?',
-        answer: `Yes. You can create, customize, and download professional invoices for free. The paid Starter plan ($${STARTER_PRICE.monthly} a month) adds client management, reminder emails, an ad-free experience, and up to ${STARTER_EMAIL_LIMIT} invoice emails per ${INVOICE_EMAIL_LIMIT_PERIOD}.`,
+        answer: 'Yes! Invomaker is free to use. You can create, customize, and download professional invoices without any cost. We also offer a premium plan with additional features like invoice history, client management, and unlimited invoice emails.',
     },
     {
         question: 'Do I need to create an account to use Invomaker?',
-        answer: 'No account is required to use our free invoice generator. You can start creating professional invoices immediately. Creating a free account gives you a dashboard with your invoice history, and you can upgrade to Starter to save clients.',
+        answer: 'No account is required to use our free invoice generator. You can start creating professional invoices immediately. However, creating a free account gives you access to your dashboard where you can save invoices, manage clients, and upgrade to premium for advanced features.',
     },
     {
         question: 'What features are included in the free version?',
         answer: 'The free version includes full access to our invoice generator with customizable templates, tax calculations, multiple currency support, discount options, and the ability to download your invoices as PDF. You can create unlimited invoices without any watermarks.',
     },
     {
-        question: 'What are the benefits of the Starter plan?',
-        answer: `Starter includes everything in Free, plus up to ${STARTER_EMAIL_LIMIT} invoice emails per ${INVOICE_EMAIL_LIMIT_PERIOD}, up to ${STARTER_CLIENT_LIMIT} saved clients, personalized email messages, reminder emails, unlimited edits and downloads, logo uploads up to ${MAX_FILE_SIZE_PRO}MB, and no ads.`,
+        question: 'What are the benefits of the premium plan?',
+        answer: 'Premium members get access to invoice history and storage, client management tools, unlimited invoice emails sent directly from the platform, larger logo upload sizes, priority support, and advanced analytics. Premium plans help you manage your invoicing workflow more efficiently.',
     },
     {
         question: 'What currencies are supported?',

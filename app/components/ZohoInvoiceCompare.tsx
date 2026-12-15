@@ -1,4 +1,5 @@
 import { AlertTriangle, Check, X } from 'lucide-react'
+import { STARTER_PRICE } from '../constants/plan'
 
 type Status = 'good' | 'warn' | 'bad' | null
 
@@ -84,6 +85,11 @@ export default function ZohoInvoiceComparisonTable() {
             feature: 'Inventory Management',
             yourProduct: { status: 'bad' },
             zoho: { status: 'good' },
+        },
+        {
+            feature: 'Monthly Price',
+            yourProduct: { status: null, text: `$${STARTER_PRICE.monthly}/month` },
+            zoho: { status: null, text: 'Higher / Ecosystem-based' },
         },
     ]
 

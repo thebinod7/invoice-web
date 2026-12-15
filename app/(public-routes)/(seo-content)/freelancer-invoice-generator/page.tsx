@@ -299,8 +299,8 @@ export default function FreelancerInvoiceGeneratorPage() {
                     <div>
                         <h3 className="font-medium">Is my data private?</h3>
                         <p className="mt-2 text-muted-foreground">
-                            Invoice data stays in your browser while you build the document and is
-                            not stored on our servers for the free flow. Keep a local PDF if you
+                            Invoice details are saved on our servers when you download your invoice,
+                            even without an account. Keep a local PDF if you
                             need a record after you leave the page.
                         </p>
                     </div>

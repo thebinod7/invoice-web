@@ -344,8 +344,8 @@ export default function InvoiceGeneratorUsaCanadaPage() {
                         <h3 className="font-medium">Is my invoice data stored?</h3>
 
                         <p className="mt-2 text-muted-foreground">
-                            No. Invoice details stay in your browser while you work and are not
-                            stored on our servers for the free flow. Download the PDF if you need a
+                            Yes. Invoice details are saved on our servers when you download your invoice,
+                            even without an account. Download the PDF if you need a
                             copy after you leave the page.
                         </p>
                     </div>
