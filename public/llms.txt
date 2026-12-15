@@ -7,7 +7,8 @@
 - Download invoices as PDF, with no watermark and unlimited invoices on the free plan.
 - Supports multiple currencies (USD, EUR, GBP, JPY and more), tax calculation and discounts.
 - Send invoices to clients by email directly from Invomaker, and send one-click payment reminders.
-- Paid Starter plan adds invoice history, client management, more invoice emails and larger logo uploads. See [Pricing](https://www.invomaker.com/pricing) for current prices.
+- The free plan includes invoice history and a limited number of invoice emails.
+- Paid Starter plan adds client management, reminder emails, more invoice emails, larger logo uploads and no ads. See [Pricing](https://www.invomaker.com/pricing) for current prices.
 - Built for freelancers, consultants and small businesses worldwide.
 
 ## Products

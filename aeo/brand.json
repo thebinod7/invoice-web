@@ -1,0 +1,82 @@
+{
+  "brand": "Invomaker",
+  "aliases": [
+    "invomaker.com",
+    "Invo Maker"
+  ],
+  "domain": "invomaker.com",
+  "sells": "online invoice generator with email sending, payment status tracking and reminders",
+  "description": "Invomaker is an online invoice generator for freelancers and small businesses: create a PDF invoice without signing up, then email it, track its payment status and send reminders. Free plan; Starter is $4.99/month or $48/year.",
+  "buyers": "freelancers, consultants and small businesses that bill clients directly",
+  "market": "US",
+  "devtool": false,
+  "audiences": [
+    {
+      "title": "Freelancers",
+      "blurb": "solo designers, developers and writers billing a handful of clients"
+    },
+    {
+      "title": "Consultants",
+      "blurb": "independent consultants billing for projects and retainers"
+    },
+    {
+      "title": "Small businesses",
+      "blurb": "owner-run businesses that need invoices without accounting software"
+    }
+  ],
+  "not_confused_with": [
+    {
+      "name": "Invoice Maker",
+      "domain": "invoicemaker.com",
+      "terms": [
+        "invoicemaker.com",
+        "500+ free invoice templates"
+      ]
+    },
+    {
+      "name": "Invomaker (invomaker.site)",
+      "domain": "invomaker.site",
+      "terms": [
+        "invomaker.site"
+      ]
+    }
+  ],
+  "competitors": {
+    "Zoho Invoice": {
+      "domain": "zoho.com",
+      "aliases": [
+        "Zoho"
+      ]
+    },
+    "Wave": {
+      "domain": "waveapps.com",
+      "aliases": [
+        "Wave Invoicing",
+        "Wave Accounting"
+      ]
+    },
+    "Invoice Ninja": {
+      "domain": "invoiceninja.com",
+      "aliases": [
+        "InvoiceNinja"
+      ]
+    },
+    "Square Invoices": {
+      "domain": "squareup.com",
+      "aliases": [
+        "Square"
+      ]
+    },
+    "FreshBooks": {
+      "domain": "freshbooks.com",
+      "aliases": []
+    },
+    "Invoice-Generator.com": {
+      "domain": "invoice-generator.com",
+      "aliases": [
+        "Invoice Generator by Invoiced",
+        "invoice-generator"
+      ]
+    }
+  }
+}
