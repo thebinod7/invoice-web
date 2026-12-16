@@ -6,6 +6,7 @@ Disallow: /auth
 Disallow: /signup
 Disallow: /statss
 Disallow: /subscription-status
+Disallow: /connect
 
 # AI search & assistant crawlers
 User-agent: GPTBot
@@ -25,6 +26,7 @@ Disallow: /auth
 Disallow: /signup
 Disallow: /statss
 Disallow: /subscription-status
+Disallow: /connect
 
 # Sitemaps
 Sitemap: https://www.invomaker.com/sitemap.xml

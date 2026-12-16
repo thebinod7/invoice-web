@@ -21,6 +21,7 @@ module.exports = {
         '/releases',
         '/advertise',
         '/subscription-status',
+        '/connect/mcp',
         '/invoice-builder',
         '/edit-invoice',
         '/edit-invoice/*',

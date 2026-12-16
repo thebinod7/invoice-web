@@ -1,7 +1,7 @@
 'use client';
 
-import { APP_PATHS } from '@/app/constants';
 import { API_BASE_URL } from '@/app/helpers/config';
+import { getPostLoginPath } from '@/app/helpers/local-storage';
 import { getRequest } from '@/app/helpers/request';
 import { CheckCircle2, Loader2, Mail, XCircle } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
@@ -32,9 +32,9 @@ export default function VerifyMagicLinkPage() {
         await getRequest(`${API_BASE_URL}/auth/verify-magic-login/${token}`);
 
         setState('success');
-        // Redirect to dashboard after 2 seconds
+        // Redirect after 2 seconds
         setTimeout(() => {
-          window.location.href = APP_PATHS.DASHBOARD.HOME;
+          window.location.href = getPostLoginPath();
         }, 2000);
       } catch (error) {
         console.error('[v0] Verification error:', error);
@@ -93,8 +93,7 @@ export default function VerifyMagicLinkPage() {
                   Verification successful
                 </h1>
                 <p className="text-muted-foreground text-balance leading-relaxed">
-                  Your email has been verified. Redirecting you to your
-                  dashboard...
+                  Your email has been verified. Redirecting you...
                 </p>
               </>
             )}

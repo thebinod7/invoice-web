@@ -47,6 +47,7 @@ export const APP_PATHS = {
     CONSULTANT_INVOICE_GENERATOR: '/consultant-invoice-generator',
     SERVICES: '/services',
     CONTACT: '/contact',
+    CONNECT_MCP: '/connect/mcp',
     DASHBOARD: {
         MY_USAGE: '/dashboard/my-usage',
         FEEDBACK: '/dashboard/feedback',

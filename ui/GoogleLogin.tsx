@@ -5,8 +5,7 @@ import { postRequest } from '@/app/helpers/request'
 import { API_ROUTES } from '@/app/constants/api-routes'
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { APP_PATHS } from '@/app/constants'
-import { getReferralCode } from '@/app/helpers/local-storage'
+import { getPostLoginPath, getReferralCode } from '@/app/helpers/local-storage'
 
 export default function GoogleLogin({ btnText }: { btnText: string }) {
     const loginWithGoogleMutation = useMutation({
@@ -19,7 +18,7 @@ export default function GoogleLogin({ btnText }: { btnText: string }) {
         },
         onSuccess: ({ data }) => {
             toast.success('Successfully logged in with Google!')
-            window.location.replace(APP_PATHS.DASHBOARD.HOME)
+            window.location.replace(getPostLoginPath())
         },
     })
 
