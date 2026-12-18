@@ -117,7 +117,7 @@ export default function PricingPage() {
                             id="pricing-faq-heading"
                             className="text-xl font-semibold tracking-tight text-gray-900"
                         >
-                            Billing questions
+                            Plan questions
                         </h2>
                         <dl className="mt-6 grid gap-x-10 gap-y-6 border-t border-gray-200 pt-6 md:grid-cols-2">
                             {PRICING_FAQS.map((faq) => (
