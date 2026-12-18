@@ -107,7 +107,7 @@ function ConnectMcp() {
         return (
             <ConnectShell
                 title="Upgrade to connect AI apps"
-                description={`Creating invoices from AI apps is available on the Starter plan. After you upgrade, go back to your AI app and connect ${APP.BRAND} again.`}
+                description={`Creating and sending invoices from AI apps is available on the Starter plan. After you upgrade, go back to your AI app and connect ${APP.BRAND} again.`}
             >
                 <Button asChild size="lg" className={CTA_CLASS}>
                     <Link href={APP_PATHS.PRICING}>View Starter plan</Link>
@@ -127,7 +127,7 @@ function ConnectMcp() {
     return (
         <ConnectShell
             title={`Connect ${APP.BRAND}`}
-            description={`An AI app wants to create invoices in your ${APP.BRAND} account. Continue only if you started this yourself.`}
+            description={`An AI app wants to create invoices in your ${APP.BRAND} account and email them, and payment reminders, to your clients. Continue only if you started this yourself.`}
         >
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">

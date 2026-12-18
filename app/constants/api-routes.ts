@@ -21,6 +21,7 @@ export const API_ROUTES = {
     USERS: '/users',
     PROMPTS: '/prompts',
     EMAIL_LOGS: '/app/email-logs',
+    MCP: '/mcp',
     MCP_OAUTH_COMPLETE: '/mcp/oauth/complete',
 }
 

@@ -7,6 +7,7 @@ import { ICurrentUser } from '@/app/types'
 import { ChevronDown, ChevronRight, ExternalLink, Flame } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import ConnectClaudeButton from './ConnectClaudeButton'
 import { ProfileDropdown } from './ProfileDropdown'
 
 interface SidebarProps {
@@ -25,13 +26,15 @@ export default function Sidebar({ pathname, collapsed }: SidebarProps) {
         <aside
             className={`
         ${collapsed ? 'translate-x-0' : '-translate-x-full'}
-        inset-y-0 left-0 z-50
+        relative inset-y-0 left-0 z-50
         ${collapsed ? 'w-16' : 'w-80'}
         bg-white border-r border-gray-200
         transition-all duration-200
         flex flex-col
       `}
         >
+            {/* Hangs over the sidebar's right edge, so it is outside the scrolling nav */}
+            <ConnectClaudeButton isActive={pathname === APP_PATHS.DASHBOARD.CONNECT_CLAUDE} />
             {/* Logo */}
             <div className="h-14 px-4 border-b border-gray-200 flex items-center justify-center">
                 {!collapsed ? (

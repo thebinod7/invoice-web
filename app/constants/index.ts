@@ -62,6 +62,7 @@ export const APP_PATHS = {
         SUBSCRIPTIONS: '/dashboard/subscriptions',
         USERS: '/dashboard/users',
         LOGS: '/dashboard/logs',
+        CONNECT_CLAUDE: '/dashboard/connect-claude',
     },
 }
 
