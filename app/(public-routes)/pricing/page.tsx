@@ -10,8 +10,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
-const freeFeatures = SUBSCRIPTION_PLANS.FREE.features.map((feature) => feature.text)
-const starterFeatures = SUBSCRIPTION_PLANS.STARTER.features.map((feature) => feature.text)
+const freeFeatures = SUBSCRIPTION_PLANS.FREE.features
+const starterFeatures = SUBSCRIPTION_PLANS.STARTER.features
 
 export default function PricingPage() {
     const router = useRouter()

@@ -1,6 +1,50 @@
+import { CLAUDE_LOGO_PATH, NEW_FEATURE_BADGE } from '@/app/constants/connect-claude'
+import type { PlanFeature } from '@/app/constants/plan'
 import { cn } from '@/lib/utils'
-import { Check } from 'lucide-react'
+import { Check, X } from 'lucide-react'
+import Image from 'next/image'
 import type { ReactNode } from 'react'
+
+function FeatureIcon({
+    feature,
+    checkClassName,
+}: {
+    feature: PlanFeature
+    checkClassName: string
+}) {
+    if (feature.isClaude) {
+        return (
+            // Decorative: the text names the feature. SVGs are not optimised by next/image.
+            <Image
+                src={CLAUDE_LOGO_PATH}
+                alt=""
+                width={16}
+                height={16}
+                unoptimized
+                className={cn(
+                    'mt-0.5 h-4 w-4 flex-shrink-0',
+                    !feature.enabled && 'opacity-40 grayscale',
+                )}
+            />
+        )
+    }
+    if (!feature.enabled) {
+        return (
+            <X
+                className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-300"
+                strokeWidth={2.5}
+                aria-hidden
+            />
+        )
+    }
+    return (
+        <Check
+            className={`mt-0.5 h-4 w-4 flex-shrink-0 ${checkClassName}`}
+            strokeWidth={2.5}
+            aria-hidden
+        />
+    )
+}
 
 function FeatureList({
     items,
@@ -8,29 +52,48 @@ function FeatureList({
     textClassName,
     firstItemMuted,
 }: {
-    items: readonly string[]
+    items: readonly PlanFeature[]
     checkClassName: string
     textClassName: string
     firstItemMuted?: boolean
 }) {
     return (
         <ul className="divide-y divide-gray-100">
-            {items.map((feature, i) => (
-                <li key={feature} className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
-                    <Check
-                        className={`mt-0.5 h-4 w-4 flex-shrink-0 ${checkClassName}`}
-                        strokeWidth={2.5}
-                        aria-hidden
-                    />
-                    <span
-                        className={`text-sm leading-relaxed ${
-                            firstItemMuted && i === 0 ? 'italic text-gray-500' : textClassName
-                        }`}
+            {items.map((feature, i) => {
+                const standout = feature.isClaude && feature.enabled
+                return (
+                    <li
+                        key={feature.text}
+                        className={cn(
+                            'flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0',
+                            // Tinted row; the padding keeps the text lined up with the other rows
+                            standout &&
+                                '-mx-2 rounded-lg border-0 bg-emerald-50 px-2 first:pt-2.5 last:pb-2.5',
+                        )}
                     >
-                        {feature}
-                    </span>
-                </li>
-            ))}
+                        <FeatureIcon feature={feature} checkClassName={checkClassName} />
+                        <span
+                            className={cn(
+                                'flex-1 text-sm leading-relaxed',
+                                !feature.enabled
+                                    ? 'text-gray-400 line-through'
+                                    : firstItemMuted && i === 0
+                                      ? 'italic text-gray-500'
+                                      : textClassName,
+                                standout && 'font-semibold',
+                            )}
+                        >
+                            {feature.text}
+                            {!feature.enabled && <span className="sr-only"> (not included)</span>}
+                        </span>
+                        {standout && (
+                            <span className="mt-0.5 flex-shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                {NEW_FEATURE_BADGE}
+                            </span>
+                        )}
+                    </li>
+                )
+            })}
         </ul>
     )
 }
@@ -38,7 +101,7 @@ function FeatureList({
 type PricingPlanCardProps = {
     title: string
     pricing: ReactNode
-    features: readonly string[]
+    features: readonly PlanFeature[]
     highlighted?: boolean
     badge?: ReactNode
     firstItemMuted?: boolean
@@ -63,7 +126,7 @@ export default function PricingPlanCard({
                 highlighted
                     ? 'relative border-2 border-emerald-500 pt-7 sm:pt-8'
                     : 'border border-gray-200 transition-colors hover:border-gray-300',
-                className
+                className,
             )}
         >
             {badge}

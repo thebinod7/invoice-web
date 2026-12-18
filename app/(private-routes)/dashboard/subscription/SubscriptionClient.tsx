@@ -24,8 +24,8 @@ import { toast } from 'sonner'
 
 type BillingInterval = (typeof SUBSCRIPTION_INTERVALS)[keyof typeof SUBSCRIPTION_INTERVALS]
 
-const freeFeatureTexts = SUBSCRIPTION_PLANS.FREE.features.map((feature) => feature.text)
-const starterFeatureTexts = SUBSCRIPTION_PLANS.STARTER.features.map((feature) => feature.text)
+const freeFeatureTexts = SUBSCRIPTION_PLANS.FREE.features
+const starterFeatureTexts = SUBSCRIPTION_PLANS.STARTER.features
 
 export default function SubscriptionClient() {
     const [billingInterval, setBillingInterval] = useState<BillingInterval>(

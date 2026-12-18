@@ -183,7 +183,7 @@ export default function ConnectClaudeClient() {
                         ))}
                     </ul>
                     <p className="mt-4 text-sm text-gray-600">
-                        Check what you have used this month on{' '}
+                        Check how much of your plan you have used on{' '}
                         <Link
                             href={APP_PATHS.DASHBOARD.MY_USAGE}
                             className="font-medium text-emerald-700 hover:underline"
