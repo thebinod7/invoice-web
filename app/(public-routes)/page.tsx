@@ -14,6 +14,7 @@ import {
 import { Metadata } from 'next'
 import Link from 'next/link'
 import AdBanner from '../components/AdBanner'
+import HideForPremium from '../components/HideForPremium'
 import HomeHeroV2 from '../components/HomeHeroV2'
 import { APP, GOOGLE_AD, SEO_KEYWORDS } from '../constants'
 import ZohoInvoiceComparisonTable from '../components/ZohoInvoiceCompare'
@@ -288,9 +289,11 @@ export default function LandingPage() {
             </section>
 
             {/* Ad placement: after the final CTA so an unfilled slot never interrupts the page's argument */}
-            <div className="ad-slot border-t border-gray-100 py-8">
-                <AdBanner adSlotId={GOOGLE_AD.HOMEPAGE_SLOT} />
-            </div>
+            <HideForPremium>
+                <div className="ad-slot border-t border-gray-100 py-8">
+                    <AdBanner adSlotId={GOOGLE_AD.HOMEPAGE_SLOT} />
+                </div>
+            </HideForPremium>
         </div>
     )
 }
