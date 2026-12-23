@@ -1,19 +1,20 @@
 import Link from 'next/link'
 import { Check, Lock, MoveRight, ShieldCheck, Zap } from 'lucide-react'
-import { APP_PATHS } from '@/app/constants'
+import { APP_PATHS, MAX_FILE_SIZE } from '@/app/constants'
+import { FeatureKey, PLAN_CODES, PLAN_FEATURES } from '@/app/constants/plan'
 import StarterPrice from '@/app/components/StarterPrice'
 
 const freeIncluded = [
     'Invoice history',
-    'Upload logo up to 1MB',
-    'Send up to 6 invoices via email',
+    `Upload logo up to ${MAX_FILE_SIZE}MB`,
+    `Send up to ${PLAN_FEATURES[PLAN_CODES.FREE][FeatureKey.INVOICE_EMAIL_LIMIT]} invoices via email`,
 ] as const
 
 const starterPreviewLocked = [
     'Reminder email notifications',
     'Manage multiple clients',
     'Custom email messages',
-    'Send up to 120 invoices via email',
+    `Send up to ${PLAN_FEATURES[PLAN_CODES.STARTER][FeatureKey.INVOICE_EMAIL_LIMIT]} invoices via email`,
     'No ads',
 ] as const
 

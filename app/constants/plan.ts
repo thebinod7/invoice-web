@@ -44,7 +44,7 @@ export const PLAN_FEATURES = {
         [FeatureKey.MCP_ACCESS]: false,
     },
     [PLAN_CODES.STARTER]: {
-        [FeatureKey.INVOICE_EMAIL_LIMIT]: 120, // per year
+        [FeatureKey.INVOICE_EMAIL_LIMIT]: 500, // per year
         [FeatureKey.INVOICE_EDIT_DOWNLOAD_LIMIT]: 'UNLIMITED',
         [FeatureKey.INVOICE_STATUS_UPDATE]: true,
         [FeatureKey.LOGO_UPLOAD_SIZE_IN_MB]: 5,
