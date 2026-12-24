@@ -48,6 +48,14 @@ export const APP_PATHS = {
     SERVICES: '/services',
     CONTACT: '/contact',
     CONNECT_MCP: '/connect/mcp',
+    // Collect Invoices. Backend emails link to these paths, so keep them in step.
+    COLLECT: {
+        COMPANY: '/collect/company',
+        RECEIVED: '/collect/received',
+        VERIFY_EMAIL: '/collect/verify-email',
+    },
+    REQUEST: '/request',
+    CONFIRM: '/confirm',
     DASHBOARD: {
         MY_USAGE: '/dashboard/my-usage',
         FEEDBACK: '/dashboard/feedback',

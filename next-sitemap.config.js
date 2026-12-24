@@ -7,6 +7,9 @@ module.exports = {
         // Dashboard (belt-and-suspenders with transform null)
         '/dashboard',
         '/dashboard/*',
+        '/collect/*',
+        '/request/*',
+        '/confirm',
 
         // Auth & admin
         '/admin',

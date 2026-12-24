@@ -1,8 +1,14 @@
 'use client'
 
 import { APP_NAME, APP_PATHS, USER_ROLES } from '@/app/constants'
-import { ADMIN_SIDEBAR_GROUP, DASHBOARD_SIDEBAR_ITEMS } from '@/app/constants/api-routes'
+import {
+    ADMIN_SIDEBAR_GROUP,
+    COLLECT_SIDEBAR_ITEMS,
+    DASHBOARD_SIDEBAR_ITEMS,
+    SIDEBAR_SECTION_LABELS,
+} from '@/app/constants/api-routes'
 import { useAuthContext } from '@/app/context/useAuthContext'
+import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
 import { ICurrentUser } from '@/app/types'
 import { ChevronDown, ChevronRight, ExternalLink, Flame } from 'lucide-react'
 import Link from 'next/link'
@@ -21,6 +27,39 @@ export default function Sidebar({ pathname, collapsed }: SidebarProps) {
     const [adminOpen, setAdminOpen] = useState(true)
     const isAdmin = currentUser?.role === USER_ROLES.ADMIN
     const AdminIcon = ADMIN_SIDEBAR_GROUP.icon
+    const canCollect = useCanCollect()
+
+    const renderItem = (item: (typeof DASHBOARD_SIDEBAR_ITEMS)[number], isActive: boolean) => {
+        const Icon = item.icon
+
+        return (
+            <Link
+                key={item.key}
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                title={collapsed ? item.label : undefined}
+                className={`
+                relative flex items-center gap-3 px-3 py-2 rounded-lg
+                text-gray-700 hover:bg-gray-100 transition
+                ${isActive ? 'bg-gray-100' : ''}
+                ${collapsed ? 'justify-center' : ''}
+              `}
+            >
+                <Icon className={`w-5 h-5 shrink-0`} />
+                {!collapsed && <span className="flex-1">{item.label}</span>}
+            </Link>
+        )
+    }
+
+    // Collapsed, there is no room for a heading, so a line marks the section
+    const renderSectionLabel = (label: string) =>
+        collapsed ? (
+            <hr className="my-2 border-gray-200" />
+        ) : (
+            <p className="px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                {label}
+            </p>
+        )
 
     return (
         <aside
@@ -52,28 +91,17 @@ export default function Sidebar({ pathname, collapsed }: SidebarProps) {
             </div>
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto p-3 text-sm space-y-1">
-                {DASHBOARD_SIDEBAR_ITEMS.map((item) => {
-                    const Icon = item.icon
-                    const isActive = activePath === item.key
+                {canCollect && renderSectionLabel(SIDEBAR_SECTION_LABELS.SEND)}
+                {DASHBOARD_SIDEBAR_ITEMS.map((item) => renderItem(item, activePath === item.key))}
 
-                    return (
-                        <Link
-                            key={item.key}
-                            href={item.href}
-                            target={item.external ? '_blank' : undefined}
-                            title={collapsed ? item.label : undefined}
-                            className={`
-                relative flex items-center gap-3 px-3 py-2 rounded-lg
-                text-gray-700 hover:bg-gray-100 transition
-                ${isActive ? 'bg-gray-100' : ''}
-                ${collapsed ? 'justify-center' : ''}
-              `}
-                        >
-                            <Icon className={`w-5 h-5 shrink-0`} />
-                            {!collapsed && <span className="flex-1">{item.label}</span>}
-                        </Link>
-                    )
-                })}
+                {canCollect && (
+                    <>
+                        {renderSectionLabel(SIDEBAR_SECTION_LABELS.COLLECT)}
+                        {COLLECT_SIDEBAR_ITEMS.map((item) =>
+                            renderItem(item, pathname.startsWith(item.href)),
+                        )}
+                    </>
+                )}
 
                 {isAdmin && (
                     <div className="space-y-1">

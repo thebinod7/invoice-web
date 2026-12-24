@@ -8,6 +8,7 @@ import {
     CONNECT_CLAUDE_UPGRADE_MESSAGE,
 } from '@/app/constants/connect-claude'
 import { useAuthContext } from '@/app/context/useAuthContext'
+import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -18,6 +19,7 @@ import { toast } from 'sonner'
 export default function ConnectClaudeButton({ isActive }: { isActive: boolean }) {
     const router = useRouter()
     const { isLoading, isPremium } = useAuthContext()
+    const canCollect = useCanCollect()
 
     const handleClick = () => {
         // The plan is not known yet: sending a paid user to the upgrade page would be wrong
@@ -32,7 +34,12 @@ export default function ConnectClaudeButton({ isActive }: { isActive: boolean })
     }
 
     return (
-        <div className="absolute -right-5 top-1/2 z-10 -translate-y-1/2">
+        // Tailwind does not scan ui/, so -right-5 is never generated and the button sits on
+        // the left. With the longer Collect menu it would cover a link, so set it here.
+        <div
+            className="absolute -right-5 top-1/2 z-10 -translate-y-1/2"
+            style={canCollect ? { right: '-1.25rem' } : undefined}
+        >
             {/* Pulse behind the button, so only a ring shows and the logo keeps its white
                 background. Stops once the user is on the page, and for reduced motion. */}
             {!isActive && (

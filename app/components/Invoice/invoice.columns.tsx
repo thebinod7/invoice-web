@@ -1,6 +1,8 @@
 'use client';
 
+import RequestLinkDownload from '@/app/components/Invoice/RequestLinkDownload';
 import { INVOICE_STATUS } from '@/app/constants';
+import { INVOICE_SOURCE } from '@/app/constants/collect';
 import { formatCurrency, formatDate, truncateString } from '@/app/helpers';
 import { checkIsOverdue } from '@/app/helpers/date';
 import { ICurrentUser } from '@/app/types';
@@ -21,6 +23,7 @@ export type InvoiceRow = {
   currency: string;
   dueDate: string;
   status: string;
+  source?: string;
 };
 
 export const invoiceColumns = (
@@ -98,6 +101,15 @@ export const invoiceColumns = (
     header: '',
     cell: ({ row }) => {
       const status = row.original.status;
+      if (row.original.source === INVOICE_SOURCE.REQUEST_LINK) {
+        return (
+          <RequestLinkDownload
+            invoiceId={row.original._id}
+            invoiceNumber={row.original.invoiceNumber}
+          />
+        );
+      }
+
       if (status === INVOICE_STATUS.PAID) {
         return (
           <div className="flex items-center gap-2">

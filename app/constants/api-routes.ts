@@ -1,7 +1,9 @@
 import {
+    Building2,
     BadgeDollarSign,
     ChartNoAxesColumn,
     FileStack,
+    Inbox,
     Lightbulb,
     LucideIcon,
     Plus,
@@ -23,6 +25,13 @@ export const API_ROUTES = {
     EMAIL_LOGS: '/app/email-logs',
     MCP: '/mcp',
     MCP_OAUTH_COMPLETE: '/mcp/oauth/complete',
+    // Collect Invoices
+    COMPANY: '/company',
+    RECEIVED_INVOICES: '/received-invoices',
+    EXPORTS: '/exports',
+    PUBLIC_REQUEST: '/request',
+    SUBMISSIONS: '/submissions',
+    SENT_COLLECT: '/collect/sent-invoices',
 }
 
 interface SidebarItemConfig {
@@ -80,6 +89,27 @@ export const DASHBOARD_SIDEBAR_ITEMS: SidebarItemConfig[] = [
         label: 'Feedback',
         href: APP_PATHS.DASHBOARD.FEEDBACK,
         icon: Lightbulb,
+    },
+]
+
+// Section headings, shown only to users who have Collect Invoices
+export const SIDEBAR_SECTION_LABELS = {
+    SEND: 'Send',
+    COLLECT: 'Collect',
+} as const
+
+export const COLLECT_SIDEBAR_ITEMS: SidebarItemConfig[] = [
+    {
+        key: 'received',
+        label: 'Received Invoices',
+        href: APP_PATHS.COLLECT.RECEIVED,
+        icon: Inbox,
+    },
+    {
+        key: 'company',
+        label: 'Company Details',
+        href: APP_PATHS.COLLECT.COMPANY,
+        icon: Building2,
     },
 ]
 

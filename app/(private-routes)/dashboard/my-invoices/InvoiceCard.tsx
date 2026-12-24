@@ -14,7 +14,9 @@ import {
     getStatusStyles,
     parseReceiver,
 } from './invoices'
+import RequestLinkDownload from '@/app/components/Invoice/RequestLinkDownload'
 import { APP_PATHS } from '@/app/constants'
+import { INVOICE_SOURCE, REQUEST_LINK_BADGE_LABEL } from '@/app/constants/collect'
 import {
     INVOICE_DISPLAY_STATUS,
     INVOICE_DISPLAY_STATUS_LABEL,
@@ -121,6 +123,7 @@ function RemindButton({ invoiceId }: { invoiceId: string }) {
 export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
     const { isPremium } = useAuthContext()
     const status = getDisplayStatus(invoice)
+    const isRequestLink = invoice.source === INVOICE_SOURCE.REQUEST_LINK
     const styles = getStatusStyles(status)
     const { name, subtitle, initials } = parseReceiver(invoice.receiverDetails)
 
@@ -146,6 +149,11 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
             {/* Invoice # */}
             <TableCell className="col-start-1 row-start-2 p-0 font-mono text-sm text-slate-700 break-all xl:px-3 xl:py-4 xl:whitespace-nowrap">
                 {invoice.invoiceNumber}
+                {isRequestLink && (
+                    <span className="mt-1 block w-fit rounded-md bg-emerald-50 px-2 py-0.5 font-sans text-xs font-medium text-emerald-700">
+                        {REQUEST_LINK_BADGE_LABEL}
+                    </span>
+                )}
             </TableCell>
 
             {/* Due */}
@@ -171,18 +179,27 @@ export default function InvoiceCard({ invoice, cu }: InvoiceCardProps) {
             {/* Actions */}
             <TableCell className="col-span-2 row-start-4 p-0 xl:pl-3 xl:pr-5 xl:py-4">
                 <div className="flex items-center justify-end gap-2">
-                    <PrimaryAction invoice={invoice} status={status} cu={cu} />
-                    {isPremium ? (
-                        <InvoiceActionMenu rowId={invoice._id} status={invoice.status} />
+                    {isRequestLink ? (
+                        <RequestLinkDownload
+                            invoiceId={invoice._id}
+                            invoiceNumber={invoice.invoiceNumber}
+                        />
                     ) : (
-                        <Link
-                            title="Upgrade to unlock invoice actions"
-                            href={APP_PATHS.DASHBOARD.SUBSCRIPTION}
-                            className="p-2.5 xl:p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
-                            aria-label="Upgrade to unlock more invoice actions"
-                        >
-                            <Lock size={16} />
-                        </Link>
+                        <>
+                            <PrimaryAction invoice={invoice} status={status} cu={cu} />
+                            {isPremium ? (
+                                <InvoiceActionMenu rowId={invoice._id} status={invoice.status} />
+                            ) : (
+                                <Link
+                                    title="Upgrade to unlock invoice actions"
+                                    href={APP_PATHS.DASHBOARD.SUBSCRIPTION}
+                                    className="p-2.5 xl:p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors"
+                                    aria-label="Upgrade to unlock more invoice actions"
+                                >
+                                    <Lock size={16} />
+                                </Link>
+                            )}
+                        </>
                     )}
                 </div>
             </TableCell>

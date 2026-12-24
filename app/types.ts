@@ -14,6 +14,7 @@ export interface ICurrentUser {
     role: string
     referralCode?: string
     isOnboarded?: boolean
+    features?: string[]
     activeSubscription?: Record<string, any>
     createdAt?: Date
     updatedAt?: Date

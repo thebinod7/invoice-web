@@ -1,10 +1,12 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { AlertCircle, Check } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import CompanyActivation from '../components/plan/CompanyActivation'
 import { APP_PATHS } from '../constants'
+import { clearPlanPending, getPlanPending } from '../helpers/local-storage'
 
 const PAYMENT_STATUS = {
     FAILED: 'failed',
@@ -17,6 +19,14 @@ function SubscriptionSuccessPage() {
     const status = searchParams.get('status')
 
     const router = useRouter()
+    const succeeded = status === PAYMENT_STATUS.SUCCESS || status === PAYMENT_STATUS.ACTIVE
+    const [isCompany, setIsCompany] = useState(false)
+
+    useEffect(() => {
+        const pending = !!getPlanPending()
+        if (succeeded) setIsCompany(pending)
+        else clearPlanPending()
+    }, [succeeded])
 
     const handleDashboard = () => {
         router.push(APP_PATHS.DASHBOARD.HOME)
@@ -26,7 +36,9 @@ function SubscriptionSuccessPage() {
         router.push(APP_PATHS.DASHBOARD.SUBSCRIPTION)
     }
 
-    if (status === PAYMENT_STATUS.SUCCESS || status === PAYMENT_STATUS.ACTIVE) {
+    if (isCompany) return <CompanyActivation />
+
+    if (succeeded) {
         return (
             <main className="min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-100 flex items-center justify-center p-4">
                 <div className="w-full max-w-2xl">

@@ -1,6 +1,10 @@
 'use client'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
 import StarterPrice from '@/app/components/StarterPrice'
+import CompanyPlanCard from '@/app/components/plan/CompanyPlanCard'
+import { usePlanActivation, useStarterBlock } from '@/app/hooks/backend/company-plan.hook'
+import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
+import { clearPlanPending } from '@/app/helpers/local-storage'
 import { API_ROUTES } from '@/app/constants/api-routes'
 import { QUERY_KEYS } from '@/app/constants/query-keys'
 import {
@@ -35,6 +39,9 @@ export default function SubscriptionClient() {
     const [cancelFormData, setCancelFormData] = useState({ reason: '', improvement: '' })
     const { data, isLoading } = useGetMeQuery()
     const result = data?.data?.result || null
+    const canCollect = useCanCollect()
+    const activation = usePlanActivation()
+    const starter = useStarterBlock(activation.activating)
 
     const yearlySavingsPercent = Math.round(
         (1 - STARTER_PRICE.yearly / (STARTER_PRICE.monthly * 12)) * 100,
@@ -59,6 +66,8 @@ export default function SubscriptionClient() {
     })
 
     const handleUpgradeClick = () => {
+        // An abandoned Company checkout must not describe this purchase
+        clearPlanPending()
         return createCheckoutSessionMutation.mutate(billingInterval)
     }
 
@@ -133,7 +142,10 @@ export default function SubscriptionClient() {
                     </p>
                 </header>
 
-                <div className="grid min-w-0 grid-cols-1 items-stretch gap-6 py-4 xl:grid-cols-2 xl:gap-8">
+                <div className={cn(
+                        'grid min-w-0 grid-cols-1 items-stretch gap-6 py-4 xl:gap-8',
+                        canCollect ? 'lg:grid-cols-3' : 'xl:grid-cols-2',
+                    )}>
                     <div className="flex min-w-0 h-full">
                         <PricingPlanCard
                             className="w-full"
@@ -224,7 +236,7 @@ export default function SubscriptionClient() {
                                             annually
                                         </p>
                                     )}
-                                    {isLoading || isCheckoutLoading ? (
+                                    {isLoading || starter.loading || isCheckoutLoading ? (
                                         <div className="mt-4">
                                             <SpinnerButton
                                                 message={
@@ -236,6 +248,12 @@ export default function SubscriptionClient() {
                                         <p className="mt-4 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-semibold text-emerald-700">
                                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                                             Active
+                                        </p>
+                                    ) : starter.blocked ? (
+                                        <p className="mt-4 rounded-lg border border-gray-200 bg-white py-2.5 text-center text-xs font-semibold text-gray-500">
+                                            {starter.onCompany
+                                                ? 'Included in your Company plan'
+                                                : 'Not available while Company is pending'}
                                         </p>
                                     ) : (
                                         <button
@@ -250,8 +268,13 @@ export default function SubscriptionClient() {
                             }
                         />
                     </div>
+                    {canCollect && (
+                        <div className="flex min-w-0 h-full">
+                            <CompanyPlanCard className="w-full" activation={activation} />
+                        </div>
+                    )}
                     {/* Remove 'hidden' and add 'flex' to display button */}
-                    <div className="mt-0 justify-center xl:col-span-2 hidden">
+                    <div className="mt-0 justify-center col-span-full hidden">
                         <button
                             type="button"
                             onClick={handleCancelClick}

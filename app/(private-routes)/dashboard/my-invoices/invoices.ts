@@ -17,6 +17,7 @@ export interface Invoice {
     invoiceNumber: string
     receiverDetails: string
     dueDate: string
+    source?: string
 }
 
 export const getStatusStyles = (status: InvoiceDisplayStatus) => {

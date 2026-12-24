@@ -9,7 +9,7 @@ import {
 import { API_BASE_URL } from '../helpers/config';
 import { clearLocalStorage } from '../helpers/local-storage';
 import { ICurrentUser } from '../types';
-import { PLAN_CODES } from '../constants/plan';
+import { PREMIUM_PLAN_CODES } from '../constants/plan';
 
 interface AuthContextProps {
   isLoggedIn: boolean;
@@ -55,7 +55,7 @@ export const AuthContextProvider = ({ children }: { children: any }) => {
       setCurrentUser(userData);
       setIsLoggedIn(isAuthenticated);
       setIsPremium(
-        userData?.activeSubscription?.planCode === PLAN_CODES.STARTER
+        PREMIUM_PLAN_CODES.includes(userData?.activeSubscription?.planCode)
       );
       setIsLoading(false);
     } catch (err) {

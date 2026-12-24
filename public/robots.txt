@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /collect
+Disallow: /request/
+Disallow: /confirm
 Disallow: /auth
 Disallow: /signup
 Disallow: /statss
@@ -22,6 +25,9 @@ User-agent: Applebot-Extended
 Allow: /
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /collect
+Disallow: /request/
+Disallow: /confirm
 Disallow: /auth
 Disallow: /signup
 Disallow: /statss

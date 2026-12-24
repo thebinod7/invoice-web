@@ -16,6 +16,7 @@ export enum FeatureKey {
 export enum PLAN_CODES {
     FREE = 'FREE',
     STARTER = 'STARTER',
+    COMPANY = 'COMPANY',
     PRO = 'PRO',
     ENTERPRISE = 'ENTERPRISE',
     CUSTOM = 'CUSTOM',
@@ -31,6 +32,31 @@ export const STARTER_PRICE = {
     yearly: 48,
 }
 
+// Shown only before a company exists. After that the price comes from the API.
+export const COMPANY_PRICE = {
+    monthly: 19,
+}
+
+export const COMPANY_PLAN_FEATURES: PlanFeature[] = [
+    { text: 'Everything in Starter', enabled: true },
+    { text: 'Unlimited invoices received through your request link', enabled: true },
+    { text: 'Totals by currency and PDF downloads', enabled: true },
+]
+
+const STARTER_PLAN_FEATURES = {
+    [FeatureKey.INVOICE_EMAIL_LIMIT]: 500, // per year
+    [FeatureKey.INVOICE_EDIT_DOWNLOAD_LIMIT]: 'UNLIMITED',
+    [FeatureKey.INVOICE_STATUS_UPDATE]: true,
+    [FeatureKey.LOGO_UPLOAD_SIZE_IN_MB]: 5,
+    [FeatureKey.CC_INVOICE_EMAIL]: false,
+    [FeatureKey.MANAGE_CLIENT_LIMIT]: 5,
+    [FeatureKey.PROMPT_TO_INVOICE]: 100,
+    [FeatureKey.MCP_ACCESS]: true,
+} as const
+
+// Paid plans: no ads, and the paid features unlocked
+export const PREMIUM_PLAN_CODES: readonly string[] = [PLAN_CODES.STARTER, PLAN_CODES.COMPANY]
+
 // Only for reference
 export const PLAN_FEATURES = {
     [PLAN_CODES.FREE]: {
@@ -43,16 +69,9 @@ export const PLAN_FEATURES = {
         [FeatureKey.PROMPT_TO_INVOICE]: 3,
         [FeatureKey.MCP_ACCESS]: false,
     },
-    [PLAN_CODES.STARTER]: {
-        [FeatureKey.INVOICE_EMAIL_LIMIT]: 500, // per year
-        [FeatureKey.INVOICE_EDIT_DOWNLOAD_LIMIT]: 'UNLIMITED',
-        [FeatureKey.INVOICE_STATUS_UPDATE]: true,
-        [FeatureKey.LOGO_UPLOAD_SIZE_IN_MB]: 5,
-        [FeatureKey.CC_INVOICE_EMAIL]: false,
-        [FeatureKey.MANAGE_CLIENT_LIMIT]: 5,
-        [FeatureKey.PROMPT_TO_INVOICE]: 100,
-        [FeatureKey.MCP_ACCESS]: true,
-    },
+    [PLAN_CODES.STARTER]: STARTER_PLAN_FEATURES,
+    // Company includes everything in Starter
+    [PLAN_CODES.COMPANY]: STARTER_PLAN_FEATURES,
     [PLAN_CODES.PRO]: {
         [FeatureKey.INVOICE_EMAIL_LIMIT]: 500, // per year
         [FeatureKey.INVOICE_EDIT_DOWNLOAD_LIMIT]: 'UNLIMITED',
@@ -153,5 +172,17 @@ export const PRICING_FAQS = [
     {
         question: 'Do I need a credit card for the Free plan?',
         answer: 'No. The Free plan has no subscription and needs no card.',
+    },
+] as const
+
+// Added to PRICING_FAQS only for users who have Collect Invoices
+export const COMPANY_PRICING_FAQS = [
+    {
+        question: 'What is the Company plan?',
+        answer: 'It is for businesses that receive invoices. It includes everything in Starter and removes the limit on invoices received through your request link.',
+    },
+    {
+        question: 'I already pay for Starter. Will I pay twice?',
+        answer: 'No. Switching to Company replaces your Starter subscription, and the unused part is credited.',
     },
 ] as const

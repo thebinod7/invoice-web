@@ -1,7 +1,11 @@
 'use client'
 
 import { APP_PATHS } from '@/app/constants'
-import { PRICING_FAQS, SUBSCRIPTION_PLANS } from '@/app/constants/plan'
+import { COMPANY_PRICING_FAQS, PRICING_FAQS, SUBSCRIPTION_PLANS } from '@/app/constants/plan'
+import CompanyPlanCard from '@/app/components/plan/CompanyPlanCard'
+import { usePlanActivation, useStarterBlock } from '@/app/hooks/backend/company-plan.hook'
+import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
+import { cn } from '@/lib/utils'
 import StarterPrice from '@/app/components/StarterPrice'
 import { useAuthContext } from '@/app/context/useAuthContext'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
@@ -16,6 +20,11 @@ const starterFeatures = SUBSCRIPTION_PLANS.STARTER.features
 export default function PricingPage() {
     const router = useRouter()
     const { currentUser } = useAuthContext()
+    // The Company plan is shown only to signed-in users who have Collect Invoices
+    const canCollect = useCanCollect()
+    const activation = usePlanActivation()
+    const starter = useStarterBlock(activation.activating)
+    const faqs = canCollect ? [...PRICING_FAQS, ...COMPANY_PRICING_FAQS] : PRICING_FAQS
 
     const handleGetStarted = () => {
         if (currentUser) {
@@ -29,7 +38,10 @@ export default function PricingPage() {
     return (
         <main className="min-h-screen bg-white">
             <div className="mx-0 sm:mx-5 md:mx-8 lg:mx-20 xl:mx-24 2xl:mx-28">
-                <div className="container mx-auto max-w-4xl px-4 py-12 lg:py-16">
+                <div className={cn(
+                        'container mx-auto px-4 py-12 lg:py-16',
+                        canCollect ? 'max-w-6xl' : 'max-w-4xl',
+                    )}>
                     <header className="mb-10 space-y-4 text-center lg:mb-12">
                         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                             Pricing
@@ -46,7 +58,10 @@ export default function PricingPage() {
                         </p>
                     </header>
 
-                    <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+                    <div className={cn(
+                            'grid gap-5 md:gap-6',
+                            canCollect ? 'lg:grid-cols-3' : 'md:grid-cols-2',
+                        )}>
                         <PricingPlanCard
                             title="Free Plan"
                             features={freeFeatures}
@@ -81,21 +96,31 @@ export default function PricingPage() {
                             pricing={
                                 <>
                                     <StarterPrice periodLabel="month" />
-                                    <button
-                                        type="button"
-                                        onClick={handleGetStarted}
-                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-                                    >
-                                        Get started
-                                        <ArrowRight
-                                            className="h-4 w-4"
-                                            strokeWidth={2.5}
-                                            aria-hidden
-                                        />
-                                    </button>
-                                    <p className="mt-2 text-center text-xs text-gray-500">
-                                        Billed monthly. Cancel anytime.
-                                    </p>
+                                    {starter.blocked ? (
+                                        <p className="mt-4 rounded-lg border border-gray-200 bg-white py-2.5 text-center text-xs font-semibold text-gray-500">
+                                            {starter.onCompany
+                                                ? 'Included in your Company plan'
+                                                : 'Not available while Company is pending'}
+                                        </p>
+                                    ) : (
+                                        <>
+                                        <button
+                                            type="button"
+                                            onClick={handleGetStarted}
+                                            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                                        >
+                                            Get started
+                                            <ArrowRight
+                                                className="h-4 w-4"
+                                                strokeWidth={2.5}
+                                                aria-hidden
+                                            />
+                                        </button>
+                                        <p className="mt-2 text-center text-xs text-gray-500">
+                                            Billed monthly. Cancel anytime.
+                                        </p>
+                                        </>
+                                    )}
                                 </>
                             }
                             footer={
@@ -110,6 +135,8 @@ export default function PricingPage() {
                                 </div>
                             }
                         />
+
+                        {canCollect && <CompanyPlanCard activation={activation} />}
                     </div>
 
                     <section aria-labelledby="pricing-faq-heading" className="mt-16 lg:mt-20">
@@ -120,7 +147,7 @@ export default function PricingPage() {
                             Plan questions
                         </h2>
                         <dl className="mt-6 grid gap-x-10 gap-y-6 border-t border-gray-200 pt-6 md:grid-cols-2">
-                            {PRICING_FAQS.map((faq) => (
+                            {faqs.map((faq) => (
                                 <div key={faq.question}>
                                     <dt className="text-sm font-semibold text-gray-900">
                                         {faq.question}
