@@ -1,5 +1,6 @@
 'use client'
 
+import { COMPANY_PLAN_NAME } from '@/app/constants/plan'
 import { APP_PATHS } from '@/app/constants'
 import { usePlanActivation } from '@/app/hooks/backend/company-plan.hook'
 import { Spinner } from '@/components/ui/spinner'
@@ -28,7 +29,7 @@ export default function CompanyActivation() {
                     {done ? <Check className="h-7 w-7" strokeWidth={3} /> : <Spinner />}
                 </div>
                 <h1 className="text-2xl font-semibold text-emerald-950" role="status">
-                    {done ? 'Your Company plan is active' : 'Activating your Company plan'}
+                    {done ? `Your ${COMPANY_PLAN_NAME} plan is active` : `Activating your ${COMPANY_PLAN_NAME} plan`}
                 </h1>
                 <p className="mt-2 text-sm text-emerald-700">
                     {done

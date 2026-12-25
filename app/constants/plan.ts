@@ -27,20 +27,33 @@ export const SUBSCRIPTION_INTERVALS = {
     YEARLY: 'yearly',
 } as const
 
+// Shown after a price, e.g. "$4.99 / month"
+export const SUBSCRIPTION_INTERVAL_LABELS = {
+    [SUBSCRIPTION_INTERVALS.MONTHLY]: 'month',
+    [SUBSCRIPTION_INTERVALS.YEARLY]: 'year',
+} as const
+
 export const STARTER_PRICE = {
     monthly: 4.99,
     yearly: 48,
 }
 
+// What users see. The plan code, API and file names still say Company.
+export const COMPANY_PLAN_NAME = 'Business'
+
 // Shown only before a company exists. After that the price comes from the API.
 export const COMPANY_PRICE = {
-    monthly: 19,
+    monthly: 9.99,
 }
+
+export const COMPANY_PLAN_BILLING_NOTE = 'Billed monthly'
 
 export const COMPANY_PLAN_FEATURES: PlanFeature[] = [
     { text: 'Everything in Starter', enabled: true },
-    { text: 'Unlimited invoices received through your request link', enabled: true },
-    { text: 'Totals by currency and PDF downloads', enabled: true },
+    { text: 'One-click monthly export for your accountant', enabled: true },
+    { text: 'Unlimited received invoices through request link', enabled: true },
+    { text: 'All freelancer invoices in one place', enabled: true },
+    { text: "See what's unpaid, overdue and paid", enabled: true },
 ]
 
 const STARTER_PLAN_FEATURES = {
@@ -178,11 +191,11 @@ export const PRICING_FAQS = [
 // Added to PRICING_FAQS only for users who have Collect Invoices
 export const COMPANY_PRICING_FAQS = [
     {
-        question: 'What is the Company plan?',
+        question: `What is the ${COMPANY_PLAN_NAME} plan?`,
         answer: 'It is for businesses that receive invoices. It includes everything in Starter and removes the limit on invoices received through your request link.',
     },
     {
         question: 'I already pay for Starter. Will I pay twice?',
-        answer: 'No. Switching to Company replaces your Starter subscription, and the unused part is credited.',
+        answer: `No. Switching to ${COMPANY_PLAN_NAME} replaces your Starter subscription, and the unused part is credited.`,
     },
 ] as const

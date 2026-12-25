@@ -1,3 +1,4 @@
+import { COMPANY_PLAN_NAME } from '@/app/constants/plan'
 import { APP_PATHS } from '@/app/constants'
 import { Company } from '@/app/hooks/backend/company.hook'
 import Link from 'next/link'
@@ -23,7 +24,7 @@ export default function TrialNotice({ company }: { company: Company }) {
                     Your request link is not accepting new invoices. Everything you have received stays
                     here to view and download.{' '}
                     <Link href={APP_PATHS.DASHBOARD.SUBSCRIPTION} className="font-medium underline">
-                        See the Company plan
+                        See the {COMPANY_PLAN_NAME} plan
                     </Link>
                 </p>
             )}

@@ -1,6 +1,15 @@
 'use client'
 
 import PricingPlanCard from '@/app/components/PricingPlanCard'
+import {
+    PLAN_AMOUNT,
+    PLAN_PERIOD,
+    PLAN_PRIMARY_BUTTON,
+    PlanActive,
+    PlanPanel,
+    PlanSpinner,
+    PlanSubtext,
+} from '@/app/components/plan/PlanCardParts'
 import { APP_PATHS } from '@/app/constants'
 import {
     COLLECT_ERROR_CODES,
@@ -8,9 +17,12 @@ import {
     PLAN_PENDING_STAGE,
 } from '@/app/constants/collect'
 import {
+    COMPANY_PLAN_BILLING_NOTE,
     COMPANY_PLAN_FEATURES,
+    COMPANY_PLAN_NAME,
     COMPANY_PRICE,
     PLAN_CODES,
+    SUBSCRIPTION_INTERVAL_LABELS,
     SUBSCRIPTION_INTERVALS,
 } from '@/app/constants/plan'
 import { formatMoment } from '@/app/helpers/collect-date'
@@ -36,18 +48,15 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
-import { SpinnerButton } from '@/ui/SpinnerButton'
-import { CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
 import { ReactNode, useState } from 'react'
 import { toast } from 'sonner'
 
-const PRIMARY_BUTTON =
-    'mt-4 block w-full rounded-lg bg-emerald-600 px-4 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 const SECONDARY_BUTTON =
-    'mt-3 block w-full text-center text-xs font-semibold text-gray-700 underline underline-offset-2 hover:text-gray-900 disabled:opacity-50'
-const NOTE = 'mt-2 text-xs text-gray-500'
-const WARNING = 'mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800'
+    'block w-full text-center text-xs font-semibold text-gray-700 underline underline-offset-2 hover:text-gray-900 disabled:opacity-50'
+const NOTE = 'px-3 text-center text-xs text-gray-500'
+const TITLE = `${COMPANY_PLAN_NAME} Plan`
+const WARNING = 'rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800'
 
 const showError = (error: unknown) => toast.error(getCollectError(error).message)
 
@@ -55,13 +64,13 @@ function Price({ amount, previous }: { amount: string; previous?: string }) {
     return (
         <div className="flex flex-wrap items-baseline gap-x-2">
             {previous && (
-                <del className="text-sm text-gray-400">
+                <del className="text-sm text-gray-500">
                     <span className="sr-only">Regular price </span>
                     {previous}
                 </del>
             )}
-            <span className="text-2xl font-bold text-gray-900">{amount}</span>
-            <span className="text-xs text-gray-500">/ month</span>
+            <span className={PLAN_AMOUNT}>{amount}</span>
+            <span className={PLAN_PERIOD}>/ {SUBSCRIPTION_INTERVAL_LABELS.monthly}</span>
         </div>
     )
 }
@@ -125,17 +134,12 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                 . Please don&apos;t buy it again.
             </p>
         ) : (
-            <div className="mt-4">
-                <SpinnerButton message="Activating your plan…" />
-            </div>
+            <PlanSpinner message="Activating your plan…" />
         )
     } else if (isCurrent) {
         actions = (
             <>
-                <p className="mt-4 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                    Active
-                </p>
+                <PlanActive />
                 {pendingDowngrade ? (
                     <>
                         <p className={WARNING}>
@@ -148,7 +152,7 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                             disabled={undoDowngrade.isPending}
                             onClick={() =>
                                 undoDowngrade.mutate(undefined, {
-                                    onSuccess: () => toast.success('You are staying on Company'),
+                                    onSuccess: () => toast.success(`You are staying on ${COMPANY_PLAN_NAME}`),
                                     onError: showError,
                                 })
                             }
@@ -167,7 +171,7 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                         </button>
                     )
                 )}
-                <p className={`${NOTE} text-center`}>
+                <p className={NOTE}>
                     To cancel,{' '}
                     <Link href="/contact" className="underline">
                         contact support
@@ -181,8 +185,8 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
         actions = (
             <p className={WARNING}>
                 {plan.companyAccess && company?.gracePeriodEndsAt
-                    ? `Your last payment failed. Company access stays until ${formatMoment(company.gracePeriodEndsAt)}. `
-                    : 'Your last Company payment failed and access has ended. '}
+                    ? `Your last payment failed. ${COMPANY_PLAN_NAME} access stays until ${formatMoment(company.gracePeriodEndsAt)}. `
+                    : `Your last ${COMPANY_PLAN_NAME} payment failed and access has ended. `}
                 <Link href="/contact" className="underline">
                     Contact support
                 </Link>{' '}
@@ -194,33 +198,31 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
             <>
                 {cancelled && (
                     <p className={WARNING}>
-                        Cancelled. You keep Company access until{' '}
+                        Cancelled. You keep {COMPANY_PLAN_NAME} access until{' '}
                         {formatMoment(company.currentPeriodEnd)}.
                     </p>
                 )}
                 {plan.canUpgrade && (
                     <button
                         type="button"
-                        className={PRIMARY_BUTTON}
+                        className={PLAN_PRIMARY_BUTTON}
                         disabled={!prices || upgrade.isPending}
                         onClick={() => setConfirmUpgrade(true)}
                     >
-                        Switch to Company
+                        Switch to {COMPANY_PLAN_NAME}
                     </button>
                 )}
                 {plan.canCheckout &&
                     (checkout.isPending || redirecting ? (
-                        <div className="mt-4">
-                            <SpinnerButton message="Redirecting…" />
-                        </div>
+                        <PlanSpinner message="Redirecting…" />
                     ) : (
                         <button
                             type="button"
-                            className={PRIMARY_BUTTON}
+                            className={PLAN_PRIMARY_BUTTON}
                             disabled={!prices}
                             onClick={handleCheckout}
                         >
-                            {offer ? 'Get the founding offer' : 'Get Company'}
+                            {offer ? 'Get the founding offer' : `Get ${COMPANY_PLAN_NAME}`}
                         </button>
                     ))}
             </>
@@ -229,32 +231,35 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
 
     return (
         <>
-            {prices ? (
-                <>
-                    <Price
-                        amount={money(offer ? offer.amountMinor : prices.company.amountMinor)}
-                        previous={offer ? money(prices.company.amountMinor) : undefined}
-                    />
-                    {offer && (
-                        <p className={NOTE}>
-                            {offer.cycles
-                                ? `Founding offer for your first ${offer.cycles} monthly payments, then ${money(offer.renewsAtMinor)} a month.`
-                                : 'Founding offer price, billed monthly.'}
-                        </p>
-                    )}
-                </>
-            ) : (
-                <p className="text-sm font-semibold text-gray-500">
-                    Price unavailable right now. Try again shortly.
-                </p>
-            )}
+            <PlanPanel title={TITLE} highlighted={isCurrent}>
+                {prices ? (
+                    <>
+                        <Price
+                            amount={money(offer ? offer.amountMinor : prices.company.amountMinor)}
+                            previous={offer ? money(prices.company.amountMinor) : undefined}
+                        />
+                        {offer && (
+                            <p className="mt-1 text-xs text-gray-600">
+                                {offer.cycles
+                                    ? `Founding offer for your first ${offer.cycles} monthly payments, then ${money(offer.renewsAtMinor)} a month.`
+                                    : 'Founding offer price, billed monthly.'}
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <p className="text-sm font-semibold text-gray-600">
+                        Price unavailable right now. Try again shortly.
+                    </p>
+                )}
+            </PlanPanel>
+            <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
             {actions}
 
             <ConfirmDialog
                 open={confirmUpgrade}
                 onOpenChange={setConfirmUpgrade}
-                title="Switch to Company?"
-                message={`Your Starter subscription is switched to Company now and prorated, so you won't pay for both.${
+                title={`Switch to ${COMPANY_PLAN_NAME}?`}
+                message={`Your Starter subscription is switched to ${COMPANY_PLAN_NAME} now and prorated, so you won't pay for both.${
                     plan.interval === SUBSCRIPTION_INTERVALS.YEARLY
                         ? ' The unused part of your yearly Starter plan is applied as a credit.'
                         : ''
@@ -268,7 +273,7 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                     <DialogHeader>
                         <DialogTitle>Move to Starter</DialogTitle>
                         <DialogDescription>
-                            You keep Company until{' '}
+                            You keep {COMPANY_PLAN_NAME} until{' '}
                             {company ? formatMoment(company.currentPeriodEnd) : 'the period ends'},
                             then move to Starter.
                         </DialogDescription>
@@ -290,7 +295,7 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                     </fieldset>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setShowDowngrade(false)}>
-                            Stay on Company
+                            Stay on {COMPANY_PLAN_NAME}
                         </Button>
                         <Button onClick={handleDowngrade} disabled={downgrade.isPending}>
                             Schedule move
@@ -317,12 +322,25 @@ export default function CompanyPlanCard({
 
     let pricing: ReactNode
     if (isLoading) {
-        pricing = <SpinnerButton />
+        pricing = (
+            <>
+                <PlanPanel title={TITLE} />
+                <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
+                <PlanSpinner />
+            </>
+        )
     } else if (isError) {
         pricing = (
             <>
-                <p className="text-sm text-gray-600">Could not load the Company plan.</p>
-                <button type="button" className={SECONDARY_BUTTON} onClick={() => refetch()}>
+                <PlanPanel title={TITLE}>
+                    <p className="text-sm text-gray-600">Could not load the {COMPANY_PLAN_NAME} plan.</p>
+                </PlanPanel>
+                <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
+                <button
+                    type="button"
+                    className={`${SECONDARY_BUTTON} min-h-12`}
+                    onClick={() => refetch()}
+                >
                     Try again
                 </button>
             </>
@@ -330,11 +348,14 @@ export default function CompanyPlanCard({
     } else if (!company) {
         pricing = (
             <>
-                <Price amount={`$${COMPANY_PRICE.monthly}`} />
-                <p className={NOTE}>Set up your company first. Your first invoices are free.</p>
-                <Link href={APP_PATHS.COLLECT.COMPANY} className={PRIMARY_BUTTON}>
+                <PlanPanel title={TITLE}>
+                    <Price amount={`$${COMPANY_PRICE.monthly}`} />
+                </PlanPanel>
+                <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
+                <Link href={APP_PATHS.COLLECT.COMPANY} className={PLAN_PRIMARY_BUTTON}>
                     Set up company
                 </Link>
+                <p className={NOTE}>Set up your company first. Your first invoices are free.</p>
             </>
         )
     } else {
@@ -344,10 +365,9 @@ export default function CompanyPlanCard({
     return (
         <PricingPlanCard
             className={className}
-            title="Company Plan"
             features={COMPANY_PLAN_FEATURES}
-            highlighted={company?.plan.currentPlan === PLAN_CODES.COMPANY}
             firstItemMuted
+            highlighted={company?.plan.currentPlan === PLAN_CODES.COMPANY}
             pricing={pricing}
         />
     )

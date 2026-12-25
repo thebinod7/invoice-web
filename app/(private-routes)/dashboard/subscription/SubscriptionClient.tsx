@@ -1,6 +1,14 @@
 'use client'
 import PricingPlanCard from '@/app/components/PricingPlanCard'
 import StarterPrice from '@/app/components/StarterPrice'
+import {
+    PLAN_PRIMARY_BUTTON,
+    PlanActive,
+    PlanPanel,
+    PlanSpinner,
+    PlanSubtext,
+    PlanUnavailable,
+} from '@/app/components/plan/PlanCardParts'
 import CompanyPlanCard from '@/app/components/plan/CompanyPlanCard'
 import { usePlanActivation, useStarterBlock } from '@/app/hooks/backend/company-plan.hook'
 import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
@@ -8,21 +16,22 @@ import { clearPlanPending } from '@/app/helpers/local-storage'
 import { API_ROUTES } from '@/app/constants/api-routes'
 import { QUERY_KEYS } from '@/app/constants/query-keys'
 import {
+    COMPANY_PLAN_NAME,
     PLAN_CODES,
     STARTER_PRICE,
+    SUBSCRIPTION_INTERVAL_LABELS,
     SUBSCRIPTION_INTERVALS,
     SUBSCRIPTION_PLANS,
 } from '@/app/constants/plan'
-import { formatDate, sanitizeError } from '@/app/helpers'
+import { sanitizeError } from '@/app/helpers'
+import { formatMoment } from '@/app/helpers/collect-date'
 import { getRequest, patchRequest, postRequest } from '@/app/helpers/request'
 import { useGetMeQuery } from '@/app/hooks/backend/user.hook'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { GlobalModal } from '@/ui/GlobalModal'
-import { SpinnerButton } from '@/ui/SpinnerButton'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -30,6 +39,12 @@ type BillingInterval = (typeof SUBSCRIPTION_INTERVALS)[keyof typeof SUBSCRIPTION
 
 const freeFeatureTexts = SUBSCRIPTION_PLANS.FREE.features
 const starterFeatureTexts = SUBSCRIPTION_PLANS.STARTER.features
+
+const intervalButtonClass = (selected: boolean) =>
+    cn(
+        'inline-flex items-center justify-center gap-2 rounded-full px-2 text-sm font-semibold text-gray-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500',
+        selected ? 'bg-white shadow-sm' : 'hover:text-gray-600',
+    )
 
 export default function SubscriptionClient() {
     const [billingInterval, setBillingInterval] = useState<BillingInterval>(
@@ -120,85 +135,95 @@ export default function SubscriptionClient() {
     const isCheckoutLoading = createCheckoutSessionMutation.isPending
 
     return (
-        <div className="min-h-screen px-4 xs-sm:px-16 md:px-32 lg:px-48 2xl:px-72 py-14">
-            <div className="mx-auto max-w-7xl min-w-0">
-                <header className="mb-10 space-y-4 text-center lg:mb-12">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        Subscription
-                    </p>
-                    {isStarterActive && result?.activeSubscription && (
-                        <span className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-600">
-                            Expires {formatDate(result.activeSubscription.currentPeriodEnd)}
-                        </span>
-                    )}
-                    <h1 className="text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl lg:leading-tight">
+        <div className="min-h-screen px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+            <div className="mx-auto min-w-0 max-w-6xl">
+                <header className="mb-8 space-y-3 text-center">
+                    <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl lg:leading-tight">
                         Save time. <span className="text-emerald-600">Get paid faster.</span> Stay
                         organized.
                     </h1>
-                    <p className="mx-auto max-w-lg text-sm leading-relaxed text-gray-600">
+                    <p className="mx-auto max-w-lg text-base leading-relaxed text-gray-600">
                         {isFreeActive
                             ? 'Start free, then upgrade when you need more sends, reminders, and an ad-free workflow.'
                             : 'Manage your plan and billing preferences below.'}
                     </p>
                 </header>
 
-                <div className={cn(
-                        'grid min-w-0 grid-cols-1 items-stretch gap-6 py-4 xl:gap-8',
-                        canCollect ? 'lg:grid-cols-3' : 'xl:grid-cols-2',
-                    )}>
-                    <div className="flex min-w-0 h-full">
+                <div
+                    className={cn(
+                        'mx-auto grid min-w-0 max-w-md grid-cols-1 items-stretch gap-6 py-4',
+                        canCollect
+                            ? 'xl:max-w-none xl:grid-cols-3'
+                            : 'lg:max-w-4xl lg:grid-cols-2',
+                    )}
+                >
+                    <div className="flex h-full min-w-0">
                         <PricingPlanCard
                             className="w-full"
-                            title="Free Plan"
                             features={freeFeatureTexts}
                             highlighted={isFreeActive}
                             pricing={
                                 <>
-                                    <p className="text-base font-semibold text-gray-900">
-                                        Free forever
-                                    </p>
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        No credit card required
-                                    </p>
+                                    <PlanPanel title="Free Plan" highlighted={isFreeActive}>
+                                        <p className="text-3xl font-bold tracking-tight text-gray-900">
+                                            Free forever
+                                        </p>
+                                    </PlanPanel>
+                                    <PlanSubtext>No credit card required</PlanSubtext>
                                     {isLoading ? (
-                                        <div className="mt-4">
-                                            <SpinnerButton />
-                                        </div>
+                                        <PlanSpinner />
                                     ) : isFreeActive ? (
-                                        <p className="mt-4 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-semibold text-emerald-700">
-                                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                                            Active
-                                        </p>
+                                        <PlanActive />
                                     ) : (
-                                        <p className="mt-4 rounded-lg border border-gray-200 bg-white py-2.5 text-center text-xs font-semibold text-gray-400">
-                                            —
-                                        </p>
+                                        <PlanUnavailable>
+                                            {activePlanCode ? 'Included in your plan' : '—'}
+                                        </PlanUnavailable>
                                     )}
                                 </>
                             }
                         />
                     </div>
 
-                    <div className="flex min-w-0 h-full">
+                    <div className="flex h-full min-w-0">
                         <PricingPlanCard
                             className="w-full"
-                            title="Starter Plan"
                             features={starterFeatureTexts}
                             highlighted={isStarterActive}
                             firstItemMuted
                             pricing={
                                 <>
-                                    <div className="mb-3 inline-flex rounded-lg border border-gray-200 bg-white p-1">
+                                    <PlanPanel
+                                        title="Starter Plan"
+                                        highlighted={isStarterActive}
+                                        aside={
+                                            isStarterActive &&
+                                            result?.activeSubscription?.currentPeriodEnd && (
+                                                <span className="text-xs font-medium text-emerald-800">
+                                                    Expires{' '}
+                                                    {formatMoment(
+                                                        result.activeSubscription.currentPeriodEnd,
+                                                    )}
+                                                </span>
+                                            )
+                                        }
+                                    >
+                                        <StarterPrice interval={billingInterval} large />
+                                        {billingInterval === SUBSCRIPTION_INTERVALS.YEARLY && (
+                                            <p className="mt-1 text-xs text-gray-600">
+                                                ${(STARTER_PRICE.yearly / 12).toFixed(2)} /{' '}
+                                                {SUBSCRIPTION_INTERVAL_LABELS.monthly} billed
+                                                annually
+                                            </p>
+                                        )}
+                                    </PlanPanel>
+                                    <div className="grid min-h-12 grid-cols-2 rounded-full bg-gray-100 p-1">
                                         <button
                                             type="button"
                                             onClick={() =>
                                                 setBillingInterval(SUBSCRIPTION_INTERVALS.MONTHLY)
                                             }
-                                            className={cn(
-                                                'rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1',
-                                                billingInterval === SUBSCRIPTION_INTERVALS.MONTHLY
-                                                    ? 'bg-emerald-600 text-white'
-                                                    : 'text-gray-600 hover:text-gray-900',
+                                            className={intervalButtonClass(
+                                                billingInterval === SUBSCRIPTION_INTERVALS.MONTHLY,
                                             )}
                                         >
                                             Monthly
@@ -208,58 +233,33 @@ export default function SubscriptionClient() {
                                             onClick={() =>
                                                 setBillingInterval(SUBSCRIPTION_INTERVALS.YEARLY)
                                             }
-                                            className={cn(
-                                                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1',
-                                                billingInterval === SUBSCRIPTION_INTERVALS.YEARLY
-                                                    ? 'bg-emerald-600 text-white'
-                                                    : 'text-gray-600 hover:text-gray-900',
+                                            className={intervalButtonClass(
+                                                billingInterval === SUBSCRIPTION_INTERVALS.YEARLY,
                                             )}
                                         >
                                             Yearly
-                                            <span
-                                                className={cn(
-                                                    'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
-                                                    billingInterval ===
-                                                        SUBSCRIPTION_INTERVALS.YEARLY
-                                                        ? 'bg-emerald-500 text-white'
-                                                        : 'bg-emerald-50 text-emerald-700',
-                                                )}
-                                            >
+                                            <span className="whitespace-nowrap text-xs text-emerald-700">
                                                 Save {yearlySavingsPercent}%
                                             </span>
                                         </button>
                                     </div>
-                                    <StarterPrice interval={billingInterval} />
-                                    {billingInterval === SUBSCRIPTION_INTERVALS.YEARLY && (
-                                        <p className="mt-1 text-xs text-gray-500">
-                                            ${(STARTER_PRICE.yearly / 12).toFixed(2)} / month billed
-                                            annually
-                                        </p>
-                                    )}
                                     {isLoading || starter.loading || isCheckoutLoading ? (
-                                        <div className="mt-4">
-                                            <SpinnerButton
-                                                message={
-                                                    isCheckoutLoading ? 'Redirecting…' : undefined
-                                                }
-                                            />
-                                        </div>
+                                        <PlanSpinner
+                                            message={isCheckoutLoading ? 'Redirecting…' : undefined}
+                                        />
                                     ) : isStarterActive ? (
-                                        <p className="mt-4 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-semibold text-emerald-700">
-                                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                                            Active
-                                        </p>
+                                        <PlanActive />
                                     ) : starter.blocked ? (
-                                        <p className="mt-4 rounded-lg border border-gray-200 bg-white py-2.5 text-center text-xs font-semibold text-gray-500">
+                                        <PlanUnavailable>
                                             {starter.onCompany
-                                                ? 'Included in your Company plan'
-                                                : 'Not available while Company is pending'}
-                                        </p>
+                                                ? `Included in your ${COMPANY_PLAN_NAME} plan`
+                                                : `Not available while ${COMPANY_PLAN_NAME} is pending`}
+                                        </PlanUnavailable>
                                     ) : (
                                         <button
                                             type="button"
                                             onClick={handleUpgradeClick}
-                                            className="mt-4 w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                                            className={PLAN_PRIMARY_BUTTON}
                                         >
                                             Upgrade
                                         </button>

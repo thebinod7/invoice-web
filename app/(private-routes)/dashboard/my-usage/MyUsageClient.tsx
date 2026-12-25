@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { COMPANY_PLAN_NAME, PLAN_CODES } from '@/app/constants/plan'
 import { formatDate } from '@/app/helpers'
 import {
     BarChart3,
@@ -99,7 +100,9 @@ export default function MyUsageClient() {
                                 Current Plan
                             </p>
                             <p className="mt-1 text-lg font-semibold text-gray-900">
-                                {result.planCode}
+                                {result.planCode === PLAN_CODES.COMPANY
+                                    ? COMPANY_PLAN_NAME.toUpperCase()
+                                    : result.planCode}
                             </p>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-600">

@@ -1,7 +1,13 @@
 'use client'
 
-import { STARTER_PRICE, SUBSCRIPTION_INTERVALS } from '@/app/constants/plan'
+import { PLAN_AMOUNT, PLAN_PERIOD } from '@/app/components/plan/PlanCardParts'
+import {
+    STARTER_PRICE,
+    SUBSCRIPTION_INTERVAL_LABELS,
+    SUBSCRIPTION_INTERVALS,
+} from '@/app/constants/plan'
 import { useStarterPromo } from '@/app/hooks/ui/useStarterPromo'
+import { cn } from '@/lib/utils'
 
 type BillingInterval = (typeof SUBSCRIPTION_INTERVALS)[keyof typeof SUBSCRIPTION_INTERVALS]
 
@@ -12,8 +18,10 @@ const formatEndDate = (date: Date) =>
 
 type StarterPriceProps = {
     interval?: BillingInterval
-    /** Text after the slash, e.g. "month". Defaults to the interval. */
+    /** Text after the slash, e.g. "month". Defaults to the interval's label. */
     periodLabel?: string
+    /** Bigger type, for the plan cards */
+    large?: boolean
 }
 
 /**
@@ -22,17 +30,21 @@ type StarterPriceProps = {
  */
 export default function StarterPrice({
     interval = SUBSCRIPTION_INTERVALS.MONTHLY,
-    periodLabel = interval,
+    periodLabel = SUBSCRIPTION_INTERVAL_LABELS[interval],
+    large = false,
 }: StarterPriceProps) {
     const promo = useStarterPromo(interval)
+    const amountClassName = large ? PLAN_AMOUNT : 'text-2xl font-bold text-gray-900'
+    const periodClassName = large ? PLAN_PERIOD : 'text-xs text-gray-500'
+    const mutedClassName = large ? 'text-gray-600' : 'text-gray-500'
 
     if (!promo) {
         return (
             <div className="flex items-baseline gap-1">
-                <span className="text-2xl font-bold text-gray-900">
+                <span className={amountClassName}>
                     {formatPrice(STARTER_PRICE[interval])}
                 </span>
-                <span className="text-xs text-gray-500">/ {periodLabel}</span>
+                <span className={periodClassName}>/ {periodLabel}</span>
             </div>
         )
     }
@@ -47,16 +59,16 @@ export default function StarterPrice({
                 {promo.label} · {promo.discountPercent}% off
             </span>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                <del className="text-sm text-gray-400">
+                <del className={cn('text-sm', large ? 'text-gray-500' : 'text-gray-400')}>
                     <span className="sr-only">Regular price </span>
                     {formatPrice(promo.regularPrice)}
                 </del>
-                <span className="text-2xl font-bold text-gray-900">
+                <span className={amountClassName}>
                     {formatPrice(promo.promoPrice)}
                 </span>
-                <span className="text-xs text-gray-500">/ {periodLabel}</span>
+                <span className={periodClassName}>/ {periodLabel}</span>
             </div>
-            {fineprint && <p className="mt-1 text-xs text-gray-500">{fineprint}</p>}
+            {fineprint && <p className={cn('mt-1 text-xs', mutedClassName)}>{fineprint}</p>}
         </div>
     )
 }

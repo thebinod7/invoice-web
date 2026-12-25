@@ -23,7 +23,7 @@ function FeatureIcon({
                 unoptimized
                 className={cn(
                     'mt-0.5 h-4 w-4 flex-shrink-0',
-                    !feature.enabled && 'opacity-40 grayscale',
+                    feature.enabled ? 'mt-0' : 'opacity-40 grayscale',
                 )}
             />
         )
@@ -58,23 +58,23 @@ function FeatureList({
     firstItemMuted?: boolean
 }) {
     return (
-        <ul className="divide-y divide-gray-100">
+        <ul className="space-y-1">
             {items.map((feature, i) => {
                 const standout = feature.isClaude && feature.enabled
                 return (
                     <li
                         key={feature.text}
                         className={cn(
-                            'flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0',
+                            'flex items-start gap-3 py-1.5',
                             // Tinted row; the padding keeps the text lined up with the other rows
                             standout &&
-                                '-mx-2 rounded-lg border-0 bg-emerald-50 px-2 first:pt-2.5 last:pb-2.5',
+                                '-mx-3 items-center rounded-xl bg-emerald-50 px-3 py-2.5',
                         )}
                     >
                         <FeatureIcon feature={feature} checkClassName={checkClassName} />
                         <span
                             className={cn(
-                                'flex-1 text-sm leading-relaxed',
+                                'flex-1 text-balance text-sm leading-relaxed',
                                 !feature.enabled
                                     ? 'text-gray-400 line-through'
                                     : firstItemMuted && i === 0
@@ -87,7 +87,7 @@ function FeatureList({
                             {!feature.enabled && <span className="sr-only"> (not included)</span>}
                         </span>
                         {standout && (
-                            <span className="mt-0.5 flex-shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                            <span className="flex-shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
                                 {NEW_FEATURE_BADGE}
                             </span>
                         )}
@@ -99,22 +99,19 @@ function FeatureList({
 }
 
 type PricingPlanCardProps = {
-    title: string
+    /** Top section: a PlanPanel, then the plan's note and action */
     pricing: ReactNode
     features: readonly PlanFeature[]
     highlighted?: boolean
-    badge?: ReactNode
     firstItemMuted?: boolean
     footer?: ReactNode
     className?: string
 }
 
 export default function PricingPlanCard({
-    title,
     pricing,
     features,
     highlighted = false,
-    badge,
     firstItemMuted,
     footer,
     className,
@@ -122,33 +119,29 @@ export default function PricingPlanCard({
     return (
         <section
             className={cn(
-                'flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm sm:p-6',
+                'flex h-full min-w-0 flex-col rounded-3xl border bg-white',
                 highlighted
-                    ? 'relative border-2 border-emerald-500 pt-7 sm:pt-8'
-                    : 'border border-gray-200 transition-colors hover:border-gray-300',
+                    ? 'border-emerald-200 shadow-xl shadow-emerald-900/10'
+                    : 'border-gray-100 shadow-sm',
                 className,
             )}
         >
-            {badge}
-
-            <div className="mb-5 space-y-1">
-                <h2 className="text-xl font-semibold tracking-tight text-gray-900">{title}</h2>
-            </div>
-
-            <div className="mb-6 min-h-[8.75rem] rounded-xl border border-gray-100 bg-gray-50/80 p-4">
+            <div className="space-y-3 rounded-3xl bg-white p-3 shadow-md shadow-gray-900/5">
                 {pricing}
             </div>
 
-            <div className="flex-1">
-                <FeatureList
-                    items={features}
-                    checkClassName="text-emerald-600"
-                    textClassName="text-gray-900"
-                    firstItemMuted={firstItemMuted}
-                />
-            </div>
+            <div className="flex flex-1 flex-col px-6 py-6">
+                <div className="flex-1">
+                    <FeatureList
+                        items={features}
+                        checkClassName="text-emerald-600"
+                        textClassName="text-gray-900"
+                        firstItemMuted={firstItemMuted}
+                    />
+                </div>
 
-            {footer}
+                {footer}
+            </div>
         </section>
     )
 }
