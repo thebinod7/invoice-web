@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react'
 export default function CollectLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter()
     const { isLoading, isLoggedIn } = useAuthContext()
-    const canCollect = useCanCollect()
+    const { canCollect, isLoading: collectLoading } = useCanCollect()
     const pathname = usePathname()
     const wasLoggedIn = useRef(false)
 
@@ -27,8 +27,8 @@ export default function CollectLayout({ children }: { children: React.ReactNode 
         router.replace(APP_PATHS.AUTH)
     }, [isLoading, isLoggedIn, router])
 
-    if (isLoading || !isLoggedIn) return <PageSpinner />
-    // The verify page tells a wrong account to switch, instead of showing "not found"
+    if (isLoading || !isLoggedIn || collectLoading) return <PageSpinner />
+    // The verify page is opened from an email, so it says why instead of "not found"
     if (!canCollect && pathname !== APP_PATHS.COLLECT.VERIFY_EMAIL) notFound()
 
     return <>{children}</>

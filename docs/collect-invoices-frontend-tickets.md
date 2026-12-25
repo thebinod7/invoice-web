@@ -26,7 +26,8 @@ Backend references: `docs/engineering/b2b-invoice-prd.md`, `b2b-invoice-plan.md`
 Confirmed:
 
 - Company pages live at `/collect/*` with the dashboard sidebar and top bar, because backend emails link there.
-- On `/pricing`, only signed-in users with the `collect_invoices` feature see the Company plan.
+- Everyone sees the Company plan (shown as **Business**), including signed-out visitors on `/pricing`, while Collect is on. `GET /collect/status` says whether it is. There is no per-user flag. See `company-checkout-plan.md`.
+- The founding offer is dropped. The API returns `foundingOffer: null`; the frontend code for it stays but shows nothing.
 - The in-app Cancel Subscription button stays hidden.
 
 Proposed, change if you disagree:
@@ -40,35 +41,35 @@ Proposed, change if you disagree:
 
 - Success: `{ status: true, statusCode, result }`.
 - Collect errors: the HTTP status, with `result: { code, message, fields }`.
-- Errors raised before the handler (login, feature flag, origin check, per-IP throttle) have **no** `result.code`. Handle them by HTTP status.
+- Errors raised before the handler (login, Collect switched off, origin check, per-IP throttle) have **no** `result.code`. Handle them by HTTP status.
 - `fields` keys are dot paths, such as `freelancer.email` or `lineItems.0.quantity`. Map them onto the form fields.
 - Money is an integer in the currency's smallest unit (`...Minor`). JPY has 0 decimals and KWD has 3.
 - Dates such as `dueDate` are `YYYY-MM-DD` strings. Do not shift them by the browser's time zone.
 
 ## Backend environment needed
 
-`COLLECT_INVOICES_ENABLED=true`, `PAYMENT_DETAILS_ENC_KEY` (32 random bytes, base64), `pnpm migrate:collect` run once on the database, `COLLECT_FRONTEND_URL` (the frontend origin), the frontend origin in `CSRF_ALLOWED_ORIGINS` or `ALLOWED_ORIGINS`, and `collect_invoices` in the test user's `features`. Phase 5 also needs the Dodo Company product and founding code.
+`COLLECT_INVOICES_ENABLED=true`, `PAYMENT_DETAILS_ENC_KEY` (32 random bytes, base64), `pnpm migrate:collect` run once on the database, `COLLECT_FRONTEND_URL` (the frontend origin), and the frontend origin in `CSRF_ALLOWED_ORIGINS` or `ALLOWED_ORIGINS`. Phase 5 also needs the Dodo Company product.
 
 ---
 
 ## Phase 0: Foundations
 
-**Goal:** shared pieces in place. Users without the feature see no change.
+**Goal:** shared pieces in place. With Collect switched off, nothing changes for users.
 
 **Tasks**
 
 - [x] `API_ROUTES`: `COMPANY: '/company'`, `RECEIVED_INVOICES: '/received-invoices'`, `EXPORTS: '/exports'`, `PUBLIC_REQUEST: '/request'`, `SUBMISSIONS: '/submissions'`, `SENT_COLLECT: '/collect/sent-invoices'`.
 - [x] `QUERY_KEYS` for company, received list, summary and detail, and public request.
 - [x] `APP_PATHS` for `/collect/company`, `/collect/received`, `/collect/verify-email`, `/request`, `/confirm`.
-- [x] Add `features?: string[]` to `ICurrentUser` (`/users/me` already returns it). Add a `useCanCollect()` hook and a constant for `collect_invoices`.
+- [x] Add a `useCollectStatus()` hook for `GET /collect/status`, and `useCanCollect()` for "signed in and switched on".
 - [x] Add `PLAN_CODES.COMPANY`, with Starter's `PLAN_FEATURES`.
 - [x] **Fix `isPremium`** in `useAuthContext.tsx`. It is true only for `STARTER`, so Company users would see ads and locked actions. Include `COMPANY`.
 - [x] A Collect error helper that reads `result.code`. Do not use `sanitizeError`: it turns every 409 into "Invoice number already exist" and every 403 into the limit message.
 - [x] A money helper: format, parse and total in minor units, using `Intl` for decimal places. `formatCurrency` takes major units.
-- [x] Sidebar: for users with the feature, group existing items under **Send** and add **Collect** (Received Invoices, Company Details). Without the feature, the sidebar is unchanged.
-- [x] A `/collect` layout that reuses the dashboard shell, redirects signed-out users to `/auth`, and shows "not found" to users without the feature.
+- [x] Sidebar: while Collect is on, group existing items under **Send** and add **Collect** (Received Invoices, Company Details). While it is off, the sidebar is unchanged.
+- [x] A `/collect` layout that reuses the dashboard shell, redirects signed-out users to `/auth`, and shows "not found" while Collect is off.
 
-**Done when:** a Company user counts as premium, a flagged user sees the Collect menu, and an unflagged user sees no difference.
+**Done when:** a Company user counts as premium, every signed-in user sees the Collect menu while Collect is on, and nobody does while it is off.
 
 ---
 
@@ -218,7 +219,7 @@ Line description max 300. Quantity above 0, up to 2 decimals, at most 1,000,000.
 
 ## Phase 4: Freelancer's My Invoices
 
-**Goal:** invoices sent through a request link show correctly and read-only. This applies to **all** users, not only flagged ones.
+**Goal:** invoices sent through a request link show correctly and read-only. This applies to **all** users, also while Collect is off.
 
 `GET /invoices/me` rows now include `source`. For `source = 'request_link'`, the existing edit, delete, status, send, remind and download routes all refuse the invoice.
 
@@ -262,10 +263,10 @@ Errors: 409 `plan_conflict`, 409 `founding_offer_unavailable`, 503 `billing_unav
 
 **Tasks**
 
-- [x] Company card on the Subscription page, for flagged users.
-- [x] Company card on `/pricing`, for signed-in flagged users only. The trial emails link to `/pricing`.
+- [x] Company card on the Subscription page, while Collect is on.
+- [x] Company card on `/pricing`, also for signed-out visitors. The trial emails link to `/pricing`.
 - [x] With no company, the card sends the user to `/collect/company` first.
-- [x] `canCheckout`: checkout button. If `foundingOffer.available`, offer it and show the renewal price and how many cycles it lasts **before** purchase. Handle the offer running out.
+- [x] `canCheckout`: checkout button. (Founding offer dropped, see Decisions.) If `foundingOffer.available`, offer it and show the renewal price and how many cycles it lasts **before** purchase. Handle the offer running out.
 - [x] `canUpgrade` (Starter): confirm dialog saying the current subscription is switched and prorated, with a "credit applied" note for yearly Starter.
 - [x] `canDowngrade`: choose monthly (default) or yearly; show the effective date. With `pendingDowngrade`, show it with **Undo**.
 - [x] Failed payment: show `gracePeriodEndsAt`. Cancelled: show access until `currentPeriodEnd`.
@@ -274,7 +275,7 @@ Errors: 409 `plan_conflict`, 409 `founding_offer_unavailable`, 503 `billing_unav
 - [x] The plan changes only when the payment webhook arrives. After checkout or upgrade, show "activating" and poll `GET /company` with a time limit, then refresh `/users/me`.
 - [x] `/subscription-status`: make the success text fit a Company purchase and link to `/collect/received`.
 - [x] Keep Cancel Subscription hidden; point to support for cancellation.
-- [x] Update plan display data (`SUBSCRIPTION_PLANS`, FAQ) without showing Company text to users without the feature.
+- [x] Update plan display data (`SUBSCRIPTION_PLANS`, FAQ) without showing Company text while Collect is off.
 
 **Still to do:** run MT 6.1 to 6.10 in Dodo test mode. The pages were checked against the real billing service with a fake payment provider.
 

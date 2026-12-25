@@ -24,7 +24,9 @@ export const useCompanyCheckout = () =>
     useMutation({
         mutationFn: async (foundingOffer: boolean): Promise<string> => {
             const { data } = await postRequest(`${PLAN_URL}/checkout`, { foundingOffer })
-            return data.result.checkoutUrl
+            const url = data.result?.checkoutUrl
+            if (!url) throw new Error('Checkout returned no URL')
+            return url
         },
     })
 
@@ -52,7 +54,7 @@ export const useUndoDowngrade = () => usePlanMutation(() => delRequest(`${PLAN_U
 // Waits for a Company purchase to arrive, then refreshes the signed-in user
 export const usePlanActivation = () => {
     const queryClient = useQueryClient()
-    const { refreshAuthState } = useAuthContext()
+    const { isLoggedIn, refreshAuthState } = useAuthContext()
     // Read after mount: local storage does not exist on the server
     const [stage, setStage] = useState<PlanPendingStage | null>(null)
     const [timedOut, setTimedOut] = useState(false)
@@ -60,16 +62,17 @@ export const usePlanActivation = () => {
 
     const waiting = stage === PLAN_PENDING_STAGE.ACTIVATING
     const { data: company } = useCompanyQuery({
-        enabled: stage !== null,
+        // Also runs on /pricing, where a signed-out call would redirect to the login page
+        enabled: isLoggedIn && stage !== null,
         refetchInterval: waiting && !timedOut ? PLAN_POLL_INTERVAL_MS : false,
     })
     const active = company?.plan.currentPlan === PLAN_CODES.COMPANY
 
     useEffect(() => {
-        if (!waiting) return
+        if (!waiting || timedOut) return
         const timer = setTimeout(() => setTimedOut(true), PLAN_POLL_LIMIT_MS)
         return () => clearTimeout(timer)
-    }, [waiting])
+    }, [waiting, timedOut])
 
     useEffect(() => {
         if (!stage || !active) return
@@ -100,7 +103,7 @@ export const isPaymentFailed = (plan: CompanyPlan) =>
 
 // Whether buying Starter now would give this user two subscriptions
 export const useStarterBlock = (activating: boolean) => {
-    const canCollect = useCanCollect()
+    const { canCollect, isLoading: collectLoading } = useCanCollect()
     // Until the user is known, a Company owner looks like anyone else
     const { currentUser, isLoading: userLoading } = useAuthContext()
     const { data: company, isLoading } = useCompanyQuery({ enabled: canCollect })
@@ -113,7 +116,7 @@ export const useStarterBlock = (activating: boolean) => {
     const unpaid = !!plan && isPaymentFailed(plan)
 
     return {
-        loading: userLoading || isLoading,
+        loading: userLoading || collectLoading || isLoading,
         onCompany,
         blocked: onCompany || unpaid || activating,
     }

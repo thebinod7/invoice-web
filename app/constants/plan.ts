@@ -33,6 +33,23 @@ export const SUBSCRIPTION_INTERVAL_LABELS = {
     [SUBSCRIPTION_INTERVALS.YEARLY]: 'year',
 } as const
 
+// What the payment provider's `status` in the return URL means. Its docs don't list every
+// value, so anything unknown is UNKNOWN, never a failure.
+export const PAYMENT_RESULT = {
+    SUCCEEDED: 'succeeded',
+    PENDING: 'pending',
+    FAILED: 'failed',
+    UNKNOWN: 'unknown',
+} as const
+
+export type PaymentResult = (typeof PAYMENT_RESULT)[keyof typeof PAYMENT_RESULT]
+
+export const PAYMENT_RETURN_STATUSES: { result: PaymentResult; statuses: readonly string[] }[] = [
+    { result: PAYMENT_RESULT.SUCCEEDED, statuses: ['active', 'success', 'succeeded'] },
+    { result: PAYMENT_RESULT.PENDING, statuses: ['pending', 'processing'] },
+    { result: PAYMENT_RESULT.FAILED, statuses: ['failed', 'cancelled', 'expired', 'on_hold'] },
+]
+
 export const STARTER_PRICE = {
     monthly: 4.99,
     yearly: 48,
@@ -188,7 +205,7 @@ export const PRICING_FAQS = [
     },
 ] as const
 
-// Added to PRICING_FAQS only for users who have Collect Invoices
+// Added to PRICING_FAQS only while the Business plan is available
 export const COMPANY_PRICING_FAQS = [
     {
         question: `What is the ${COMPANY_PLAN_NAME} plan?`,

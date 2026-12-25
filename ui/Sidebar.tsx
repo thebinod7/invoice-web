@@ -27,7 +27,7 @@ export default function Sidebar({ pathname, collapsed }: SidebarProps) {
     const [adminOpen, setAdminOpen] = useState(true)
     const isAdmin = currentUser?.role === USER_ROLES.ADMIN
     const AdminIcon = ADMIN_SIDEBAR_GROUP.icon
-    const canCollect = useCanCollect()
+    const { canCollect } = useCanCollect()
 
     const renderItem = (item: (typeof DASHBOARD_SIDEBAR_ITEMS)[number], isActive: boolean) => {
         const Icon = item.icon

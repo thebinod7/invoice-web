@@ -56,6 +56,8 @@ export const APP_PATHS = {
     },
     REQUEST: '/request',
     CONFIRM: '/confirm',
+    // Where the payment provider returns to (CHECKOUT_RETURN_URL in the backend)
+    SUBSCRIPTION_STATUS: '/subscription-status',
     DASHBOARD: {
         MY_USAGE: '/dashboard/my-usage',
         FEEDBACK: '/dashboard/feedback',

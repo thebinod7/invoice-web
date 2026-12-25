@@ -1,6 +1,16 @@
 // Collect Invoices. Values mirror the backend (src/constants/collect.ts there).
 
-export const COLLECT_FEATURE_FLAG = 'collect_invoices'
+import { APP_PATHS } from '.'
+
+// How long the answer to "is Collect switched on?" is reused
+export const COLLECT_STATUS_STALE_MINUTES = 5
+export const COLLECT_OFF_MESSAGE = 'Collect Invoices is not available right now.'
+
+// Company setup opened from the plan card goes back to the plan afterwards. The value is
+// a fixed word, never a URL, so the link can't redirect anywhere else.
+export const COMPANY_NEXT_PARAM = 'next'
+export const COMPANY_NEXT_PLAN = 'plan'
+export const COMPANY_SETUP_FOR_PLAN_PATH = `${APP_PATHS.COLLECT.COMPANY}?${COMPANY_NEXT_PARAM}=${COMPANY_NEXT_PLAN}`
 
 // Returned as result.code on Collect errors
 export const COLLECT_ERROR_CODES = {
@@ -143,6 +153,11 @@ export const COMPANY_SUBSCRIPTION_STATUS = {
 // A plan changes only when the payment webhook arrives, so the page polls for it
 export const PLAN_POLL_INTERVAL_MS = 3000
 export const PLAN_POLL_LIMIT_MS = 90 * 1000
+export const PAYMENT_WAIT_MESSAGES = {
+    CONFIRMING:
+        "We're confirming your payment. This usually takes a few seconds. Please don't pay again.",
+    SLOW: "This is taking longer than usual. Check again in a few minutes, and please don't pay again.",
+} as const
 // How long a started purchase is remembered, so it can't be bought a second time
 export const PLAN_PENDING_MAX_AGE_MS = 30 * 60 * 1000
 

@@ -19,7 +19,7 @@ import { toast } from 'sonner'
 export default function ConnectClaudeButton({ isActive }: { isActive: boolean }) {
     const router = useRouter()
     const { isLoading, isPremium } = useAuthContext()
-    const canCollect = useCanCollect()
+    const { canCollect } = useCanCollect()
 
     const handleClick = () => {
         // The plan is not known yet: sending a paid user to the upgrade page would be wrong

@@ -26,6 +26,7 @@ export const API_ROUTES = {
     MCP: '/mcp',
     MCP_OAUTH_COMPLETE: '/mcp/oauth/complete',
     // Collect Invoices
+    COLLECT_STATUS: '/collect/status',
     COMPANY: '/company',
     RECEIVED_INVOICES: '/received-invoices',
     EXPORTS: '/exports',
@@ -92,7 +93,7 @@ export const DASHBOARD_SIDEBAR_ITEMS: SidebarItemConfig[] = [
     },
 ]
 
-// Section headings, shown only to users who have Collect Invoices
+// Section headings, shown only while Collect Invoices is on
 export const SIDEBAR_SECTION_LABELS = {
     SEND: 'Send',
     COLLECT: 'Collect',

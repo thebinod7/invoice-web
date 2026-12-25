@@ -1,7 +1,7 @@
 'use client'
 
 import { APP_PATHS } from '@/app/constants'
-import { COLLECT_ERROR_CODES } from '@/app/constants/collect'
+import { COLLECT_ERROR_CODES, COLLECT_OFF_MESSAGE } from '@/app/constants/collect'
 import { getCollectError } from '@/app/helpers/collect-error'
 import { useVerifyInvoiceEmail } from '@/app/hooks/backend/company.hook'
 import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
@@ -14,11 +14,12 @@ const WRONG_ACCOUNT_MESSAGE = 'Sign in with the account that owns the company, t
 
 export default function VerifyEmailClient() {
     const token = useSearchParams().get('token')
-    const canCollect = useCanCollect()
+    // The layout waits until this is known
+    const { canCollect } = useCanCollect()
     const verify = useVerifyInvoiceEmail(token, canCollect)
 
     const renderResult = () => {
-        if (!canCollect) return { ok: false, title: 'Wrong account', message: WRONG_ACCOUNT_MESSAGE }
+        if (!canCollect) return { ok: false, title: 'Not available', message: COLLECT_OFF_MESSAGE }
         if (!token) {
             return { ok: false, title: 'Invalid link', message: 'Open the link from your verification email.' }
         }

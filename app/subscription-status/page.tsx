@@ -5,28 +5,42 @@ import { AlertCircle, Check } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import CompanyActivation from '../components/plan/CompanyActivation'
+import PaymentStatusCard, { STATUS_PRIMARY_ACTION } from '../components/plan/PaymentStatusCard'
+import StarterConfirmation from '../components/plan/StarterConfirmation'
 import { APP_PATHS } from '../constants'
+import { PAYMENT_RESULT, PAYMENT_RETURN_STATUSES, PLAN_CODES } from '../constants/plan'
+import { useAuthContext } from '../context/useAuthContext'
 import { clearPlanPending, getPlanPending } from '../helpers/local-storage'
+import { useCompanyQuery } from '../hooks/backend/company.hook'
+import { PageSpinner } from '@/ui/PageSpinner'
 
-const PAYMENT_STATUS = {
-    FAILED: 'failed',
-    SUCCESS: 'success',
-    ACTIVE: 'active',
-}
+const getPaymentResult = (status: string | null) =>
+    PAYMENT_RETURN_STATUSES.find(({ statuses }) => !!status && statuses.includes(status))?.result ??
+    PAYMENT_RESULT.UNKNOWN
 
 function SubscriptionSuccessPage() {
     const searchParams = useSearchParams()
-    const status = searchParams.get('status')
+    const result = getPaymentResult(searchParams.get('status'))
 
     const router = useRouter()
-    const succeeded = status === PAYMENT_STATUS.SUCCESS || status === PAYMENT_STATUS.ACTIVE
-    const [isCompany, setIsCompany] = useState(false)
+    const { currentUser, isLoggedIn, isPremium, isLoading: authLoading } = useAuthContext()
+    const isPaid = result === PAYMENT_RESULT.SUCCEEDED || result === PAYMENT_RESULT.PENDING
 
+    // Read after mount: local storage does not exist on the server. null means not read yet.
+    const [hasMarker, setHasMarker] = useState<boolean | null>(null)
     useEffect(() => {
-        const pending = !!getPlanPending()
-        if (succeeded) setIsCompany(pending)
-        else clearPlanPending()
-    }, [succeeded])
+        if (result === PAYMENT_RESULT.FAILED) clearPlanPending()
+        setHasMarker(!!getPlanPending())
+    }, [result])
+
+    // The marker is gone after a refresh or in another browser, so ask the backend too
+    const { data: company, isLoading: companyLoading } = useCompanyQuery({
+        enabled: isPaid && hasMarker === false && isLoggedIn,
+    })
+    const isCompany =
+        hasMarker ||
+        company?.plan.currentPlan === PLAN_CODES.COMPANY ||
+        currentUser?.activeSubscription?.planCode === PLAN_CODES.COMPANY
 
     const handleDashboard = () => {
         router.push(APP_PATHS.DASHBOARD.HOME)
@@ -36,9 +50,27 @@ function SubscriptionSuccessPage() {
         router.push(APP_PATHS.DASHBOARD.SUBSCRIPTION)
     }
 
-    if (isCompany) return <CompanyActivation />
+    if (result === PAYMENT_RESULT.UNKNOWN) {
+        return (
+            <PaymentStatusCard
+                icon={<AlertCircle className="h-7 w-7" />}
+                title="Check your subscription"
+                message="We couldn't tell how your payment went. Your Subscription page shows your current plan. Please check it before paying again."
+            >
+                <Link href={APP_PATHS.DASHBOARD.SUBSCRIPTION} className={STATUS_PRIMARY_ACTION}>
+                    Go to Subscription
+                </Link>
+            </PaymentStatusCard>
+        )
+    }
 
-    if (succeeded) {
+    if (isPaid) {
+        if (hasMarker === null || (!hasMarker && (authLoading || companyLoading))) {
+            return <PageSpinner />
+        }
+        if (isCompany) return <CompanyActivation />
+        if (result === PAYMENT_RESULT.PENDING && !isPremium) return <StarterConfirmation />
+
         return (
             <main className="min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-100 flex items-center justify-center p-4">
                 <div className="w-full max-w-2xl">

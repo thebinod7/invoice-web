@@ -54,7 +54,7 @@ export default function SubscriptionClient() {
     const [cancelFormData, setCancelFormData] = useState({ reason: '', improvement: '' })
     const { data, isLoading } = useGetMeQuery()
     const result = data?.data?.result || null
-    const canCollect = useCanCollect()
+    const { canCollect } = useCanCollect()
     const activation = usePlanActivation()
     const starter = useStarterBlock(activation.activating)
 

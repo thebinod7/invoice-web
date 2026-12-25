@@ -11,12 +11,12 @@ import { isPrivatePath } from './helpers/private-paths';
 const POSTHOG_API_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const POSTHOG_API_HOST = process.env.NEXT_PUBLIC_POSTHOG_API_HOST;
 
-// Request link slugs and single-use tokens must not reach analytics
+// Request link slugs, single-use tokens and customer details must not reach analytics
 const redactSecrets = (properties?: Record<string, unknown>) => {
   Object.entries(properties ?? {}).forEach(([key, value]) => {
     if (typeof value === 'string') {
       properties![key] = value
-        .replace(/([?&]token=)[^&#]*/g, '$1redacted')
+        .replace(/([?&](?:token|email|subscription_id)=)[^&#]*/g, '$1redacted')
         .replace(/(\/request\/)[^/?#]+/g, '$1redacted');
     }
   });

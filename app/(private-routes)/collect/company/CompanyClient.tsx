@@ -1,10 +1,19 @@
 'use client'
 
-import { NOT_ACCEPTING_BANNERS, NOT_ACCEPTING_REASONS } from '@/app/constants/collect'
+import { APP_PATHS } from '@/app/constants'
+import {
+    COLLECT_OFF_MESSAGE,
+    COMPANY_NEXT_PARAM,
+    COMPANY_NEXT_PLAN,
+    NOT_ACCEPTING_BANNERS,
+    NOT_ACCEPTING_REASONS,
+} from '@/app/constants/collect'
 import { getCollectError } from '@/app/helpers/collect-error'
 import { useCompanyQuery } from '@/app/hooks/backend/company.hook'
 import { Button } from '@/components/ui/button'
 import { PageSpinner } from '@/ui/PageSpinner'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
 import CompanyForm from './CompanyForm'
 import EmailStatusCard from './EmailStatusCard'
 import RequestLinkCard from './RequestLinkCard'
@@ -14,14 +23,23 @@ const NOT_FOUND_STATUS = 404
 export default function CompanyClient() {
     const { data: company, error, isLoading, refetch } = useCompanyQuery()
 
-    if (isLoading) return <PageSpinner />
+    const router = useRouter()
+    const isForPlan = useSearchParams().get(COMPANY_NEXT_PARAM) === COMPANY_NEXT_PLAN
+    // Just created, or there already: the user came here to buy the plan
+    const backToPlan = isForPlan && !!company
+
+    useEffect(() => {
+        if (backToPlan) router.replace(APP_PATHS.DASHBOARD.SUBSCRIPTION)
+    }, [backToPlan, router])
+
+    if (isLoading || backToPlan) return <PageSpinner />
 
     // Data from an earlier load stays on screen if a background refetch fails
     if (company === undefined) {
         const isOff = getCollectError(error).status === NOT_FOUND_STATUS
         return (
             <div className="space-y-3 px-4 py-10 text-center text-sm text-gray-600">
-                <p>{isOff ? 'Collect Invoices is not available right now.' : 'Could not load your company.'}</p>
+                <p>{isOff ? COLLECT_OFF_MESSAGE : 'Could not load your company.'}</p>
                 {!isOff && (
                     <Button variant="outline" size="sm" onClick={() => refetch()}>
                         Try again

@@ -13,6 +13,7 @@ import {
 import { APP_PATHS } from '@/app/constants'
 import {
     COLLECT_ERROR_CODES,
+    COMPANY_SETUP_FOR_PLAN_PATH,
     COMPANY_SUBSCRIPTION_STATUS,
     PLAN_PENDING_STAGE,
 } from '@/app/constants/collect'
@@ -25,9 +26,10 @@ import {
     SUBSCRIPTION_INTERVAL_LABELS,
     SUBSCRIPTION_INTERVALS,
 } from '@/app/constants/plan'
+import { useAuthContext } from '@/app/context/useAuthContext'
 import { formatMoment } from '@/app/helpers/collect-date'
 import { getCollectError } from '@/app/helpers/collect-error'
-import { savePlanPending } from '@/app/helpers/local-storage'
+import { savePlanPending, saveReturnPath } from '@/app/helpers/local-storage'
 import { formatMinor } from '@/app/helpers/money'
 import {
     isPaymentFailed,
@@ -49,7 +51,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import Link from 'next/link'
-import { ReactNode, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ReactNode, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 const SECONDARY_BUTTON =
@@ -84,6 +87,18 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
     const upgrade = useCompanyUpgrade()
     const downgrade = useRequestDowngrade()
     const undoDowngrade = useUndoDowngrade()
+
+    // Back from the payment page can restore this page as it was left, still redirecting
+    const { refresh } = activation
+    useEffect(() => {
+        const handlePageShow = (event: PageTransitionEvent) => {
+            if (!event.persisted) return
+            setRedirecting(false)
+            refresh()
+        }
+        window.addEventListener('pageshow', handlePageShow)
+        return () => window.removeEventListener('pageshow', handlePageShow)
+    }, [refresh])
 
     const { prices, company, pendingDowngrade } = plan
     const offer = plan.canCheckout && prices?.foundingOffer?.available ? prices.foundingOffer : null
@@ -259,11 +274,11 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
                 open={confirmUpgrade}
                 onOpenChange={setConfirmUpgrade}
                 title={`Switch to ${COMPANY_PLAN_NAME}?`}
-                message={`Your Starter subscription is switched to ${COMPANY_PLAN_NAME} now and prorated, so you won't pay for both.${
+                message={
                     plan.interval === SUBSCRIPTION_INTERVALS.YEARLY
-                        ? ' The unused part of your yearly Starter plan is applied as a credit.'
-                        : ''
-                }`}
+                        ? `${COMPANY_PLAN_NAME} starts right away and replaces your Starter plan. The unused part of your yearly Starter plan becomes credit toward ${COMPANY_PLAN_NAME}.`
+                        : `${COMPANY_PLAN_NAME} starts right away and replaces your Starter plan. Today you only pay the difference for the rest of this billing period.`
+                }
                 confirmLabel="Switch plan"
                 handleConfirm={handleUpgrade}
             />
@@ -307,14 +322,72 @@ function PlanActions({ plan, activation }: { plan: CompanyPlan; activation: Plan
     )
 }
 
-// Render only for users who have Collect Invoices
-export default function CompanyPlanCard({
-    activation,
+function PlanCard({
+    pricing,
+    highlighted,
     className,
 }: {
-    activation: PlanActivation
+    pricing: ReactNode
+    highlighted?: boolean
     className?: string
 }) {
+    return (
+        <PricingPlanCard
+            className={className}
+            features={COMPANY_PLAN_FEATURES}
+            firstItemMuted
+            highlighted={highlighted}
+            pricing={pricing}
+        />
+    )
+}
+
+function LoadingPlan() {
+    return (
+        <>
+            <PlanPanel title={TITLE} />
+            <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
+            <PlanSpinner />
+        </>
+    )
+}
+
+// Before a company exists the API has no price to give
+function PlanWithoutCompany({ children }: { children: ReactNode }) {
+    return (
+        <>
+            <PlanPanel title={TITLE}>
+                <Price amount={`$${COMPANY_PRICE.monthly}`} />
+            </PlanPanel>
+            <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
+            {children}
+        </>
+    )
+}
+
+function SignedOutPlan() {
+    const router = useRouter()
+
+    const handleClick = () => {
+        saveReturnPath(COMPANY_SETUP_FOR_PLAN_PATH)
+        router.push(APP_PATHS.AUTH)
+    }
+
+    return (
+        <PlanWithoutCompany>
+            <button type="button" className={PLAN_PRIMARY_BUTTON} onClick={handleClick}>
+                Get {COMPANY_PLAN_NAME}
+            </button>
+        </PlanWithoutCompany>
+    )
+}
+
+type CompanyPlanCardProps = {
+    activation: PlanActivation
+    className?: string
+}
+
+function SignedInPlanCard({ activation, className }: CompanyPlanCardProps) {
     const { data: company, isLoading, isError, error, refetch } = useCompanyQuery()
 
     // Collect switched off for everyone: show nothing
@@ -322,13 +395,7 @@ export default function CompanyPlanCard({
 
     let pricing: ReactNode
     if (isLoading) {
-        pricing = (
-            <>
-                <PlanPanel title={TITLE} />
-                <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
-                <PlanSpinner />
-            </>
-        )
+        pricing = <LoadingPlan />
     } else if (isError) {
         pricing = (
             <>
@@ -347,28 +414,32 @@ export default function CompanyPlanCard({
         )
     } else if (!company) {
         pricing = (
-            <>
-                <PlanPanel title={TITLE}>
-                    <Price amount={`$${COMPANY_PRICE.monthly}`} />
-                </PlanPanel>
-                <PlanSubtext>{COMPANY_PLAN_BILLING_NOTE}</PlanSubtext>
-                <Link href={APP_PATHS.COLLECT.COMPANY} className={PLAN_PRIMARY_BUTTON}>
+            <PlanWithoutCompany>
+                <Link href={COMPANY_SETUP_FOR_PLAN_PATH} className={PLAN_PRIMARY_BUTTON}>
                     Set up company
                 </Link>
                 <p className={NOTE}>Set up your company first. Your first invoices are free.</p>
-            </>
+            </PlanWithoutCompany>
         )
     } else {
         pricing = <PlanActions plan={company.plan} activation={activation} />
     }
 
     return (
-        <PricingPlanCard
+        <PlanCard
             className={className}
-            features={COMPANY_PLAN_FEATURES}
-            firstItemMuted
             highlighted={company?.plan.currentPlan === PLAN_CODES.COMPANY}
             pricing={pricing}
         />
     )
+}
+
+// Render only while Collect is on (useCollectStatus). Signed out, GET /company answers 401
+// and that redirects to the login page, so nothing is requested until the user is known.
+export default function CompanyPlanCard({ activation, className }: CompanyPlanCardProps) {
+    const { isLoading, isLoggedIn } = useAuthContext()
+
+    if (isLoading) return <PlanCard className={className} pricing={<LoadingPlan />} />
+    if (!isLoggedIn) return <PlanCard className={className} pricing={<SignedOutPlan />} />
+    return <SignedInPlanCard activation={activation} className={className} />
 }

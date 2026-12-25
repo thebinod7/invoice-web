@@ -9,7 +9,7 @@ import {
 } from '@/app/constants/plan'
 import CompanyPlanCard from '@/app/components/plan/CompanyPlanCard'
 import { usePlanActivation, useStarterBlock } from '@/app/hooks/backend/company-plan.hook'
-import { useCanCollect } from '@/app/hooks/ui/useCanCollect'
+import { useCollectStatus } from '@/app/hooks/backend/collect-status.hook'
 import { cn } from '@/lib/utils'
 import StarterPrice from '@/app/components/StarterPrice'
 import {
@@ -31,11 +31,11 @@ const starterFeatures = SUBSCRIPTION_PLANS.STARTER.features
 export default function PricingPage() {
     const router = useRouter()
     const { currentUser } = useAuthContext()
-    // The Business plan is shown only to signed-in users who have Collect Invoices
-    const canCollect = useCanCollect()
+    // Signed-out visitors see the Business plan too
+    const { enabled: showBusiness } = useCollectStatus()
     const activation = usePlanActivation()
     const starter = useStarterBlock(activation.activating)
-    const faqs = canCollect ? [...PRICING_FAQS, ...COMPANY_PRICING_FAQS] : PRICING_FAQS
+    const faqs = showBusiness ? [...PRICING_FAQS, ...COMPANY_PRICING_FAQS] : PRICING_FAQS
 
     const handleGetStarted = () => {
         if (currentUser) {
@@ -51,7 +51,7 @@ export default function PricingPage() {
             <div className="mx-0 sm:mx-5 md:mx-8 lg:mx-20 xl:mx-24 2xl:mx-28">
                 <div className={cn(
                         'container mx-auto px-4 py-12 lg:py-16',
-                        canCollect ? 'max-w-6xl' : 'max-w-4xl',
+                        showBusiness ? 'max-w-6xl' : 'max-w-4xl',
                     )}>
                     <header className="mb-10 space-y-4 text-center lg:mb-12">
                         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl lg:leading-tight">
@@ -66,7 +66,7 @@ export default function PricingPage() {
                     <div
                         className={cn(
                             'mx-auto grid max-w-md gap-6',
-                            canCollect
+                            showBusiness
                                 ? 'xl:max-w-none xl:grid-cols-3'
                                 : 'md:max-w-none md:grid-cols-2',
                         )}
@@ -140,7 +140,7 @@ export default function PricingPage() {
                             }
                         />
 
-                        {canCollect && <CompanyPlanCard activation={activation} />}
+                        {showBusiness && <CompanyPlanCard activation={activation} />}
                     </div>
 
                     <section aria-labelledby="pricing-faq-heading" className="mt-16 lg:mt-20">

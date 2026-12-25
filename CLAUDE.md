@@ -21,11 +21,12 @@ Invomaker is a Next.js 15 (App Router) invoice generator/SaaS: public marketing 
 
 - `(public-routes)` — marketing pages, SEO content, blog, the free `create-invoice`/`edit-invoice` tools, `tools/*` (currency/timezone converters), `pricing`, etc. Wrapped by `app/AppWrapper.tsx` (`Header2` → `main` → `Footer2`).
 - `(private-routes)/dashboard` — authenticated app shell (`dashboard/layout.tsx`): collapsible `ui/Sidebar.tsx` + `h-14` top bar. Sub-routes: `my-invoices`, `clients`, `subscription`, `profile`, `my-referrals`, `my-usage`, `feedback`.
+- `(private-routes)/collect` — Collect Invoices (`/collect/company`, `/collect/received`, `/collect/verify-email`): companies receive invoices through a request link. Uses the dashboard shell. Shown only while the backend switch is on (`useCollectStatus`, `useCanCollect`).
 - Route protection is **not** enforced by `middleware.ts` — the token-expiry redirect logic there is commented out. Auth gating happens client-side via `useAuthContext`.
 
 ### Auth & user state
 
-- `app/context/useAuthContext.tsx` is the source of truth for `isLoggedIn`, `currentUser`, `isPremium` (derived from `currentUser.activeSubscription.planCode === PLAN_CODES.STARTER`). It calls `${API_BASE_URL}/users/me` with `credentials: 'include'` on mount (cookie-based session), and `doLogout` posts to `/auth/logout`.
+- `app/context/useAuthContext.tsx` is the source of truth for `isLoggedIn`, `currentUser`, `isPremium` (true for the plans in `PREMIUM_PLAN_CODES`: Starter **and** Company, which users see as "Business"). It calls `${API_BASE_URL}/users/me` with `credentials: 'include'` on mount (cookie-based session), and `doLogout` posts to `/auth/logout`.
 - `app/context/useAppContext.tsx` holds other cross-cutting UI/app state.
 - Both providers are wired in `app/Providers.tsx` alongside `QueryClientProvider`, `GoogleOAuthProvider`, `TooltipProvider`, and `PostHogProvider`.
 - `middleware.ts` reads the access token cookie key from `app/helpers/local-storage.ts` (`LOCAL_KEYS.ACCESS_TOKEN`) but currently just passes every request through.
